@@ -82,7 +82,21 @@ for module,name,use,opts in rows:
 add('html-api','HTML data attributes','Get started','All six built-in behaviors and their events',md(re.sub(r'^# .*\n', '', (base/'DECLARATIVE.md').read_text(),count=1)))
 add('api-reference','Complete API reference','Get started','All public exports, options and cleanup contracts',md(re.sub(r'^# .*\n', '', readme,count=1)))
 add('css','CSS utilities','Get started','Optional structural styles and native CSS patterns', '<p class="lede">Use data attributes for behavior, classes for structural styling, and your own design tokens for appearance.</p>'+code("import '@intently/core/styles.css';")+'<h2>Available classes</h2>'+code((base/'src/interactions.css').read_text(),'css')+'<h2>Native CSS first</h2><p>Use focus-visible, scroll-margin, overscroll-behavior, aspect-ratio and reduced-motion media queries before adding JavaScript.</p>')
-add('install','Installation','Get started','GitHub, npm local package and no-build installation', '''<p class="lede">Install the tagged GitHub release. The intended npm package is @intently/core, but npm publication is disabled until package availability and scope ownership are verified.</p><h2>Install from GitHub</h2>'''+code('npm install github:afonsoocamacho/intently#v0.1.0','bash')+'''<p>The repository is public, so GitHub authentication is not needed to install this tagged source release.</p><h2>Local checkout</h2>'''+code('npm install /absolute/path/to/intently','bash')+'''<h2>Initialize once</h2>'''+code("import { createInteractions } from '@intently/core';\nimport '@intently/core/styles.css'; // optional\nconst ix = createInteractions();\nix.start();\n// At application teardown: ix.stop();")+'''<h2>Without a bundler</h2><p>Copy the package src directory to your static website, then use a native module script. The floating module needs an import map or a bundler for its optional dependency.</p>'''+code('<script type="module">\n  import { createInteractions } from "./interactions/index.js";\n  const ix = createInteractions();\n  ix.start();\n</script>','html')+'''<h2>Optional positioning dependency</h2>'''+code('npm install @floating-ui/dom','bash')+code("import { floating } from '@intently/core/floating';"))
+add('install','Installation','Get started','Install Intently with npm from GitHub now, or from the npm registry once published', (
+    '<p class="lede">The package is configured as <code>@intently/core</code>. It is not published to npm yet while the package name and scope ownership are being verified.</p>'
+    '<h2>Install the current release</h2><p>Install the public tagged release directly from GitHub:</p>'
+    + code('npm install github:afonsoocamacho/intently#v0.1.0','bash')
+    + '<p>This installs the existing v0.1.0 package source. After installation, import from the package name:</p>'
+    + code("import { createInteractions } from '@intently/core';\nimport '@intently/core/styles.css'; // optional\nconst ix = createInteractions();\nix.start();\n// At application teardown: ix.stop();")
+    + '<h2>Install from npm when published</h2><p>Once <code>@intently/core</code> is verified and published, the registry install command will be:</p>'
+    + code('npm install @intently/core','bash')
+    + '<p>Do not use this registry command until the package is available on npm.</p>'
+    + '<h2>Local checkout</h2>' + code('npm install /absolute/path/to/intently','bash')
+    + '<h2>Without a bundler</h2><p>Copy the package src directory to your static website, then use a native module script. The floating module needs an import map or a bundler for its optional dependency.</p>'
+    + code('<script type="module">\n  import { createInteractions } from "./interactions/index.js";\n  const ix = createInteractions();\n  ix.start();\n</script>','html')
+    + '<h2>Optional positioning dependency</h2>' + code('npm install @floating-ui/dom','bash')
+    + code("import { floating } from '@intently/core/floating';")
+))
 # Framework guides: actual framework lifecycle recipes, common HTML pattern and teardown notes.
 common='''<div data-ix="hover-intent" data-ix-hover-delay="150">
   <button type="button">Preview</button>

@@ -6,10 +6,16 @@ Intently is published as a public source repository at [github.com/afonsoocamach
 
 The intended npm package name is `@intently/core`. The registry currently returned 404 for that package lookup, which does not establish that the name is available or that the `@intently` scope is owned by this publisher. `package.json` therefore retains `"private": true`; do not publish until both the exact package name and scope ownership have been verified. The unscoped name `intently` is already used by another package.
 
-Until npm publication is authorized, install the tagged source release from GitHub:
+Until the package name and scope ownership are verified and npm publication is authorized, install the tagged source release from GitHub:
 
 ```sh
 npm install github:afonsoocamacho/intently#v0.1.0
+```
+
+After `@intently/core` is verified and published to the registry, the standard install command will be:
+
+```sh
+npm install @intently/core
 ```
 
 Then import the library using its intended package identity:

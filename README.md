@@ -8,14 +8,26 @@ A portable, opt-in collection of browser interaction primitives. Native ES modul
 
 ## Installation
 
-With Vite, Webpack or another bundler, copy `src/` to `resources/js/interactions/`, `src/interactions/`, or any directory. Import the functions you need:
+Install the current tagged release directly from the public GitHub repository:
 
-```js
-import { hoverIntent, debounce } from './interactions/index.js';
-import './interactions/interactions.css';
+```sh
+npm install github:afonsoocamacho/intently#v0.1.0
 ```
 
-Install the tagged GitHub release with `npm install github:afonsoocamacho/intently#v0.1.0`, then import from `@intently/core`. The scoped npm package is intended as `@intently/core`, but npm installation will be documented after package availability and scope ownership are verified. For floating positioning only: `npm install @floating-ui/dom`, then `import { floating } from '@intently/core/floating'`. For copied files import from `./interactions/floating.js`. The main entry intentionally does not import Floating UI. In a native browser use a relative module URL and link the CSS; the optional floating module requires a bundler or import map.
+Then import the package APIs:
+
+```js
+import { hoverIntent, debounce } from '@intently/core';
+import '@intently/core/styles.css';
+```
+
+The intended npm registry package name is `@intently/core`. Once the exact name and `@intently` scope ownership are verified and the package is published, install it with:
+
+```sh
+npm install @intently/core
+```
+
+It is not published yet, so use the GitHub install command above for now. `package.json` remains private to prevent accidental npm publication. For floating positioning only, install `@floating-ui/dom` separately and import `@intently/core/floating`. The main entry intentionally does not import Floating UI. In a native browser, copy `src/`, use a relative module URL and link the CSS; the optional floating module requires a bundler or import map.
 
 All durations are milliseconds; distances are CSS pixels. Instantiate per widget except shared services such as tooltip groups and modality detection. Call cleanup on unmount. Initialize DOM helpers only in the browser, after elements exist. The repository is public. The package remains marked private in `package.json` to prevent npm publication until `@intently/core` availability and scope ownership are verified.
 
