@@ -1,0 +1,29 @@
+name: Initial v0.1.0 release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'release: publish Intently v0.1.0'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the v0.1.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TARGET: ${{ github.sha }}
+        run: |
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "Release v0.1.0 already exists; leaving it unchanged."
+            exit 0
+          fi
+
+          gh release create v0.1.0 \
+            --target "$RELEASE_TARGET" \
+            --title "Intently v0.1.0" \
+            --notes "Initial public release of Intently, a framework-independent library of web interaction primitives. The package is configured for the intended npm name @intently/core, but npm publication remains disabled pending package and scope ownership verification."
