@@ -2,12 +2,18 @@
 <h2>API reference</h2>
 <p>A portable, opt-in collection of browser interaction primitives. Native ES modules, no framework or theme dependency. Copy <code>src</code> into any project, or install the extracted folder locally. Floating UI is optional and imported separately. No global listeners run until you instantiate a utility. No telemetry or automatic network calls.</p>
 <h2>Installation</h2>
-<p>With Vite, Webpack or another bundler, copy <code>src/</code> to <code>resources/js/interactions/</code>, <code>src/interactions/</code>, or any directory. Import the functions you need:</p>
-<pre><code class="language-js">import { hoverIntent, debounce } from './interactions/index.js';
-import './interactions/interactions.css';
+<p>Install the current source directly from the public GitHub repository:</p>
+<pre><code class="language-sh">npm install github:afonsoocamacho/intently#main
 </code></pre>
-<p>Install the tagged GitHub release with <code>npm install github:afonsoocamacho/intently#v0.1.0</code>, then import from <code>@intently/core</code>. The scoped npm package is intended as <code>@intently/core</code>, but npm installation will be documented after package availability and scope ownership are verified. For floating positioning only: <code>npm install @floating-ui/dom</code>, then <code>import { floating } from '@intently/core/floating'</code>. For copied files import from <code>./interactions/floating.js</code>. The main entry intentionally does not import Floating UI. In a native browser use a relative module URL and link the CSS; the optional floating module requires a bundler or import map.</p>
-<p>All durations are milliseconds; distances are CSS pixels. Instantiate per widget except shared services such as tooltip groups and modality detection. Call cleanup on unmount. Initialize DOM helpers only in the browser, after elements exist. The repository is public. The package remains marked private in <code>package.json</code> to prevent npm publication until <code>@intently/core</code> availability and scope ownership are verified.</p>
+<p>Then import the package APIs:</p>
+<pre><code class="language-js">import { hoverIntent, debounce } from 'subtly';
+import 'subtly/styles.css';
+</code></pre>
+<p>The npm package name is <code>subtly</code>. It has not been published yet. Once published, install it with:</p>
+<pre><code class="language-sh">npm install subtly
+</code></pre>
+<p>It is not published yet, so use the GitHub install command above for now. <code>package.json</code> remains private to prevent accidental npm publication. For floating positioning only, install <code>@floating-ui/dom</code> separately and import <code>subtly/floating</code>. The main entry intentionally does not import Floating UI. In a native browser, copy <code>src/</code>, use a relative module URL and link the CSS; the optional floating module requires a bundler or import map.</p>
+<p>All durations are milliseconds; distances are CSS pixels. Instantiate per widget except shared services such as tooltip groups and modality detection. Call cleanup on unmount. Initialize DOM helpers only in the browser, after elements exist. The repository is public. The package remains marked private in <code>package.json</code> until you are ready to publish it.</p>
 <h2>API reference and recipes</h2>
 <table>
 <thead>

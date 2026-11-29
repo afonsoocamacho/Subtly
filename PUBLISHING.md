@@ -4,30 +4,30 @@ Intently is published as a public source repository at [github.com/afonsoocamach
 
 ## Package identity
 
-The intended npm package name is `@intently/core`. The registry currently returned 404 for that package lookup, which does not establish that the name is available or that the `@intently` scope is owned by this publisher. `package.json` therefore retains `"private": true`; do not publish until both the exact package name and scope ownership have been verified. The unscoped name `intently` is already used by another package.
+The intended npm package name is `subtly`. npm returned 404 when checked, so it appeared available at that time. Package names are claimed by whoever publishes first. `package.json` remains marked `private` to prevent accidental publication. Check the name again immediately before publishing.
 
-Until the package name and scope ownership are verified and npm publication is authorized, install the tagged source release from GitHub:
-
-```sh
-npm install github:afonsoocamacho/intently#v0.1.0
-```
-
-After `@intently/core` is verified and published to the registry, the standard install command will be:
+Until the npm package is published, install the current source from GitHub:
 
 ```sh
-npm install @intently/core
+npm install github:afonsoocamacho/intently#main
 ```
 
-Then import the library using its intended package identity:
+After verifying the name is still available and publishing `subtly`, the standard install command will be:
+
+```sh
+npm install subtly
+```
+
+Then import the library using the package identifier:
 
 ```js
-import { createInteractions } from '@intently/core';
-import '@intently/core/styles.css';
+import { createInteractions } from 'subtly';
+import 'subtly/styles.css';
 const interactions = createInteractions();
 interactions.start();
 ```
 
-For advanced positioning install `@floating-ui/dom` separately and import `@intently/core/floating`. The main entry does not import Floating UI.
+For advanced positioning install `@floating-ui/dom` separately and import `subtly/floating`. The main entry does not import Floating UI.
 
 ## CI and documentation deployment
 

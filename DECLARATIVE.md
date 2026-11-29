@@ -5,8 +5,8 @@ The runtime is headless: it emits events and exposes state, but your components 
 ## Setup
 
 ```js
-import { createInteractions } from '@intently/core';
-import '@intently/core/styles.css'; // Optional
+import { createInteractions } from 'subtly';
+import 'subtly/styles.css'; // Optional
 const ix = createInteractions();
 ix.start(); // Call after DOM is available, once per root.
 // ix.stop(); // On application teardown (or Vite HMR disposal).
@@ -129,4 +129,4 @@ Then use `data-ix="example"`. Return a cleanup function for each behavior.
 
 ## Programmatic-only utilities
 
-Floating positioning, draft recovery, scroll lock, optimistic updates, undo, request cancellation, caching and motion remain explicit JavaScript APIs. They need element references, storage allowlists, application state or lifecycle ownership that cannot safely be inferred from markup. See README for the full API. Import floating separately from `@intently/core/floating` after installing `@floating-ui/dom`.
+Floating positioning, draft recovery, scroll lock, optimistic updates, undo, request cancellation, caching and motion remain explicit JavaScript APIs. They need element references, storage allowlists, application state or lifecycle ownership that cannot safely be inferred from markup. See README for the full API. Import floating separately from `subtly/floating` after installing `@floating-ui/dom`.
