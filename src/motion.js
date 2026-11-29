@@ -1,0 +1,5 @@
+/** Respect reduced motion, including preference changes while the page is open. */
+export function motionPreference(onChange){const media=matchMedia('(prefers-reduced-motion: reduce)');const update=()=>onChange?.(media.matches);media.addEventListener('change',update);update();return {get reduced(){return media.matches;},duration(ms){return media.matches?0:ms;},destroy(){media.removeEventListener('change',update);}};}
+/** Interruptible animation for a single element. Supply explicit target styles.
+ * Cancellation preserves the current visual state before starting the next animation. */
+export function interruptibleMotion(element){let animation;return {to(target,{duration=180,easing='ease-out'}={}){const from=Object.fromEntries(Object.keys(target).map(k=>[k,getComputedStyle(element)[k]]));animation?.cancel();Object.assign(element.style,target);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;animation=element.animate([from,target],{duration,easing});},destroy(){animation?.cancel();}};}
