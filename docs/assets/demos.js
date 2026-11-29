@@ -91,6 +91,9 @@ const draft=kit.draftRecovery('ix-docs:sample-title',{fields:['title']});const i
 liveAnnouncer(el,status){
 const announcer=kit.liveAnnouncer({parent:el});el.querySelector('button').addEventListener('click',()=>{announcer.announce('Preferences saved');status('Preferences saved');});return()=>announcer.destroy();
 },
+floating(el,status){
+const trigger=el.querySelector('.floating-trigger'),panel=el.querySelector('.floating-panel'),placement=el.querySelector('select');let stop,closed=true;const floatingReady=import('./floating-demo.js');function close(){closed=true;stop?.();stop=undefined;panel.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus();status('Panel closed');}function open(){closed=false;panel.hidden=false;trigger.setAttribute('aria-expanded','true');floatingReady.then(({floating})=>{if(closed)return;stop=floating(trigger,panel,{placement:placement.value,gap:8,padding:12,onPlacement:value=>status('Panel open · placed '+value)});}).catch(()=>status('Floating demo could not load'));}trigger.addEventListener('click',()=>panel.hidden?open():close());el.querySelector('.floating-close').addEventListener('click',close);placement.addEventListener('change',()=>{if(!panel.hidden){stop?.();stop=undefined;open();}});el.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close();});return()=>{closed=true;stop?.();};
+},
 focusInvalid(el,status){
 const form=el.querySelector('form');form.addEventListener('submit',e=>{e.preventDefault();if(!form.checkValidity()){kit.focusInvalid(form);status('Complete the highlighted field.');}else status('All fields valid (demo).');});
 },

@@ -29,3 +29,16 @@ GitHub Actions runs tests and documentation checks. The Pages workflow regenerat
 ## Licensing
 
 No license has been selected for this release. Add a license file after choosing terms for reuse.
+
+## GitHub Packages mirror
+
+The GitHub npm registry requires scoped package names. The release workflow publishes the same source separately as `@afonsoocamacho/subtly`; the npmjs.org package remains the simpler `subtly` name. Run **Publish GitHub Packages npm mirror** from the repository's Actions tab to publish the current version. The first GitHub Packages publication is private by default, so change its package visibility to public in the package settings if you want others to install it.
+
+For an authenticated GitHub Packages install, configure the scope in `.npmrc`:
+
+```ini
+@afonsoocamacho:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Then install with `npm install @afonsoocamacho/subtly`. Keep the npmjs.org install command as `npm install subtly`.

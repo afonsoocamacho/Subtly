@@ -19,7 +19,7 @@
   "scripts": {
     "test": "node --test",
     "check": "find src examples -name '*.js' -exec node --check {} \\;",
-    "docs:build": "python3 scripts/build-docs.py"
+    "docs:build": "python3 scripts/build-docs.py && node scripts/build-floating-demo.mjs"
   },
   "description": "Small, framework-independent primitives for thoughtful web interactions.",
   "files": [
@@ -45,5 +45,9 @@
     "javascript",
     "ui",
     "intent"
-  ]
+  ],
+  "devDependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "esbuild": "^0.28.2"
+  }
 }

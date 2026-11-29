@@ -2,6 +2,9 @@
 
 ## 0.1.1
 
+- Added hands-on visual demos and plain-language improvement notes for all 29 API exports.
+- Added a bundled Floating UI example and desktop-only notes for pointer hover checks.
+
 - Rebrand the package and documentation website as Subtly.
 - Improve documentation navigation and add ranked, keyboard-accessible search.
 - Preserve existing draft data while migrating its storage key to the Subtly namespace.

@@ -1,0 +1,38 @@
+name: Publish GitHub Packages npm mirror
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@afonsoocamacho'
+      - run: npm ci
+      - name: Prepare the GitHub-scoped package
+        run: |
+          mkdir -p "$RUNNER_TEMP/subtly-github-package"
+          cp package.json README.md DECLARATIVE.md LEGACY-EXAMPLES.md PUBLISHING.md "$RUNNER_TEMP/subtly-github-package/"
+          cp -R src "$RUNNER_TEMP/subtly-github-package/src"
+          node - "$RUNNER_TEMP/subtly-github-package/package.json" <<'NODE'
+          const fs = require('node:fs');
+          const path = process.argv[2];
+          const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
+          pkg.name = '@afonsoocamacho/subtly';
+          pkg.publishConfig = { registry: 'https://npm.pkg.github.com' };
+          delete pkg.devDependencies;
+          fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + '\n');
+          NODE
+      - name: Publish @afonsoocamacho/subtly
+        run: npm publish "$RUNNER_TEMP/subtly-github-package" --registry=https://npm.pkg.github.com
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}

@@ -18,6 +18,13 @@ interactions.start();
 <p>GitHub Actions runs tests and documentation checks. The Pages workflow regenerates and deploys <code>docs/</code> when changes reach <code>main</code>. GitHub Pages uses <strong>GitHub Actions</strong> as its source in repository Settings &gt; Pages.</p>
 <h2>Licensing</h2>
 <p>No license has been selected for this release. Add a license file after choosing terms for reuse.</p>
+<h2>GitHub Packages mirror</h2>
+<p>The GitHub npm registry requires scoped package names. The release workflow publishes the same source separately as <code>@afonsoocamacho/subtly</code>; the npmjs.org package remains the simpler <code>subtly</code> name. Run <strong>Publish GitHub Packages npm mirror</strong> from the repository's Actions tab to publish the current version. The first GitHub Packages publication is private by default, so change its package visibility to public in the package settings if you want others to install it.</p>
+<p>For an authenticated GitHub Packages install, configure the scope in <code>.npmrc</code>:</p>
+<pre><code class="language-ini">@afonsoocamacho:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+</code></pre>
+<p>Then install with <code>npm install @afonsoocamacho/subtly</code>. Keep the npmjs.org install command as <code>npm install subtly</code>.</p>
 <h2>Update the website</h2><p>Edit the documentation sources and push to main. GitHub Actions runs the package checks, rebuilds the static pages and deploys the site.</p><pre><code class="language-bash">npm run docs:build
 git add docs scripts
 git commit -m &quot;docs: update Subtly documentation&quot;
