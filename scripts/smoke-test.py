@@ -62,12 +62,12 @@ with sync_playwright() as p:
   load(file.name);assert page.locator('main h1').count()>=1,file
   assert not page.locator('.demo-status').filter(has_text='Demo could not initialize').count(),file
  print('All pages loaded in Chromium'+(' (offline fixtures).' if args.offline else '.'))
- load('index.html');screenshot('intently-home.png')
- page.locator('#search').fill('optimistic');expect(page.locator('#search-results')).to_contain_text('optimistic()');expect(page.locator('#search-results a').first).to_have_attribute('href','api-optimistic.html')
+ load('index.html');screenshot('subtly-home.png')
+ page.locator('#search-open').click();page.locator('#search').fill('optimistic');expect(page.locator('#search-results')).to_contain_text('optimistic()');expect(page.locator('#search-results a').first).to_have_attribute('href','api-optimistic.html')
  if args.offline: load('api-optimistic.html')
  else: page.locator('#search-results a').first.click()
  expect(page.locator('main h1')).to_have_text('optimistic()');page.locator('.demo input').check();page.locator('.demo button').click();expect(page.locator('.demo-status')).to_have_text('Failed · rolled back');expect(page.locator('.demo button')).to_have_text('Save item')
- load('api-menuaim.html');screenshot('intently-api.png')
+ load('api-menuaim.html');screenshot('subtly-api.png')
  load('playground.html');d=page.locator('[data-demo="menuAim"]');d.locator('[data-ix-menu-trigger="solutions"]').click();expect(d.locator('#solutions')).to_be_visible();expect(d.locator('#products')).to_be_hidden()
  d=page.locator('[data-demo="fieldValidation"]');d.locator('input').fill('bad');d.locator('button').click();expect(d.locator('input')).to_have_attribute('aria-invalid','true');d.locator('input').fill('valid@example.com');expect(d.locator('input')).to_have_attribute('aria-invalid','false')
  d=page.locator('[data-demo="rovingFocus"]');d.locator('button').first.focus();page.keyboard.press('ArrowRight');expect(d.locator('button').nth(1)).to_be_focused()
@@ -75,7 +75,7 @@ with sync_playwright() as p:
  d=page.locator('[data-demo="undoAction"]');d.locator('[data-remove]').click();d.locator('[data-undo]').click();expect(d.locator('.demo-status')).to_have_text('Restored')
  d=page.locator('[data-demo="typeahead"]');d.locator('button').first.focus();page.keyboard.press('b');expect(d.locator('button').nth(1)).to_be_focused()
  d=page.locator('[data-demo="focusInvalid"]');d.locator('button').click();expect(d.locator('input').first).to_be_focused()
- page.set_viewport_size({'width':390,'height':844});load('index.html');assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');page.locator('#mobile-nav').click();expect(page.locator('.sidebar')).to_be_visible();page.keyboard.press('Escape');expect(page.locator('.sidebar')).to_be_hidden();screenshot('intently-mobile.png')
+ page.set_viewport_size({'width':390,'height':844});load('index.html');assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');page.locator('#mobile-nav').click();expect(page.locator('.sidebar')).to_be_visible();page.keyboard.press('Escape');expect(page.locator('.sidebar')).to_be_hidden();screenshot('subtly-mobile.png')
  assert not errors,errors
  print('Search, menu, validation, keyboard navigation, async race, undo, typeahead, invalid focus, responsive layout passed; no uncaught page errors.')
  browser.close()

@@ -1,35 +1,35 @@
-# Intently
+# Subtly
 
-See [HTML-first API](DECLARATIVE.md) and [GitHub publishing guide](PUBLISHING.md). The following reference covers the retained programmatic utilities.
+Subtly is a small, framework-independent toolkit for thoughtful web interactions. It gives interfaces better timing, clearer feedback and accessible behavior while leaving rendering, state and styling in your hands.
 
-## API reference
-
-A portable, opt-in collection of browser interaction primitives. Native ES modules, no framework or theme dependency. Copy `src` into any project, or install the extracted folder locally. Floating UI is optional and imported separately. No global listeners run until you instantiate a utility. No telemetry or automatic network calls.
-
-## Installation
-
-Install the current source directly from the public GitHub repository:
-
-```sh
-npm install github:afonsoocamacho/intently#main
-```
-
-Then import the package APIs:
-
-```js
-import { hoverIntent, debounce } from 'subtly';
-import 'subtly/styles.css';
-```
-
-The npm package name is `subtly`. It has not been published yet. Once published, install it with:
+## Install
 
 ```sh
 npm install subtly
 ```
 
-It is not published yet, so use the GitHub install command above for now. `package.json` remains private to prevent accidental npm publication. For floating positioning only, install `@floating-ui/dom` separately and import `subtly/floating`. The main entry intentionally does not import Floating UI. In a native browser, copy `src/`, use a relative module URL and link the CSS; the optional floating module requires a bundler or import map.
+```js
+import { createInteractions, hoverIntent, debounce } from 'subtly';
+import 'subtly/styles.css'; // optional structural styles
 
-All durations are milliseconds; distances are CSS pixels. Instantiate per widget except shared services such as tooltip groups and modality detection. Call cleanup on unmount. Initialize DOM helpers only in the browser, after elements exist. The repository is public. The package remains marked private in `package.json` until you are ready to publish it.
+const interactions = createInteractions();
+interactions.start();
+// On teardown: interactions.stop();
+```
+
+The floating positioning helper is an optional subpath. Install its peer dependency only if you use it:
+
+```sh
+npm install @floating-ui/dom
+```
+
+```js
+import { floating } from 'subtly/floating';
+```
+
+Subtly ships native ES modules and has no required framework, theme or global listeners. Utilities are opt-in. In a native browser without a bundler, copy `src/`, use relative module URLs and link the optional stylesheet.
+
+See the [HTML-first API](DECLARATIVE.md), [interactive documentation](https://afonsoocamacho.github.io/Subtly/), and [publishing guide](PUBLISHING.md).
 
 ## API reference and recipes
 

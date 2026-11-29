@@ -1,6 +1,6 @@
 {
   "name": "subtly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -21,7 +21,7 @@
     "check": "find src examples -name '*.js' -exec node --check {} \\;",
     "docs:build": "python3 scripts/build-docs.py"
   },
-  "description": "Framework-independent interaction primitives for intuitive, responsive web interfaces.",
+  "description": "Small, framework-independent primitives for thoughtful web interactions.",
   "files": [
     "src",
     "README.md",
@@ -31,13 +31,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/afonsoocamacho/intently.git"
+    "url": "git+https://github.com/afonsoocamacho/Subtly.git"
   },
-  "homepage": "https://afonsoocamacho.github.io/intently/",
+  "homepage": "https://afonsoocamacho.github.io/Subtly/",
   "bugs": {
-    "url": "https://github.com/afonsoocamacho/intently/issues"
+    "url": "https://github.com/afonsoocamacho/Subtly/issues"
   },
   "keywords": [
+    "subtly",
     "interaction",
     "accessibility",
     "web",

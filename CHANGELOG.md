@@ -1,9 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- Rebrand the package and documentation website as Subtly.
+- Improve documentation navigation and add ranked, keyboard-accessible search.
+- Preserve existing draft data while migrating its storage key to the Subtly namespace.
+
 ## 0.1.0
 
-- First Intently-branded repository release candidate, based on the previous Interaction Kit v3 implementation.
+- First Subtly release, based on the previous Interaction Kit v3 implementation.
 - Preserves data-ix attributes and existing JavaScript APIs.
 - Includes documentation, examples, framework guides and GitHub Pages deployment workflow.
-- GitHub distribution only; unscoped npm name is occupied.
-- Full framework and accessibility integration testing remains outstanding.
+- Published on npm as `subtly`.

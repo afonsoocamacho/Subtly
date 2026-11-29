@@ -1,12 +1,229 @@
-// Documentation shell only. The examples use the actual package modules.
-const $ = s => document.querySelector(s);
+const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
-try {const saved=localStorage.getItem('ix-docs-theme'); if(saved)root.dataset.theme=saved;else if(matchMedia('(prefers-color-scheme: dark)').matches)root.dataset.theme='dark';}catch{}
-$('#theme')?.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ix-docs-theme',root.dataset.theme)}catch{}});
-$('#mobile-nav')?.addEventListener('click',()=>{const open=$('.sidebar').classList.toggle('open');$('#mobile-nav').setAttribute('aria-expanded',String(open));});
-for(const pre of document.querySelectorAll('pre')){const wrap=document.createElement('div');wrap.className='codebox';pre.before(wrap);const head=document.createElement('div');head.className='codehead';const lang=document.createElement('span');lang.textContent=pre.firstElementChild?.className.replace('language-','')||'Source';const b=document.createElement('button');b.type='button';b.textContent='Copy';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.textContent.trimEnd());b.textContent='Copied';}catch{b.textContent='Select code to copy';}setTimeout(()=>b.textContent='Copy',1500);});head.append(lang,b);wrap.append(head,pre);}
-const toc=$('.toc');for(const [i,h] of [...document.querySelectorAll('main h2')].entries()){h.id ||= 'section-'+i;const a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent;toc?.append(a);}
-const search=$('#search'), results=$('#search-results');let index=[];try{index=(await import('./search-index.js')).default;}catch{}
-function update(){const q=search.value.trim().toLowerCase();results.replaceChildren();if(!q){results.hidden=true;return;}const matches=index.filter(x=>(x.title+' '+x.description+' '+x.category).toLowerCase().includes(q)).slice(0,12);for(const x of matches){const a=document.createElement('a');a.href=x.href;const b=document.createElement('b');b.textContent=x.title;const s=document.createElement('small');s.textContent=x.description;a.append(b,s);results.append(a);}if(!matches.length){const p=document.createElement('p');p.style.padding='0 12px';p.textContent='No matching documentation.';results.append(p);}results.hidden=false;}
-search?.addEventListener('input',update);search?.addEventListener('focus',update);search?.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('a')?.focus();}});document.addEventListener('keydown',e=>{if(e.key==='Escape'){results.hidden=true;$('.sidebar').classList.remove('open');$('#mobile-nav')?.setAttribute('aria-expanded','false');}if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();search.focus();}});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap'))results.hidden=true;});
-const filter=$('#catalogue-filter');filter?.addEventListener('input',()=>{for(const card of document.querySelectorAll('[data-catalogue]'))card.hidden=!card.textContent.toLowerCase().includes(filter.value.toLowerCase());});
+const sidebar = $('#sidebar');
+const mobileNav = $('#mobile-nav');
+
+try {
+    const savedTheme = localStorage.getItem('subtly-docs-theme');
+    if (savedTheme) root.dataset.theme = savedTheme;
+    else if (matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
+} catch {}
+
+$('#theme')?.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('subtly-docs-theme', root.dataset.theme); } catch {}
+});
+
+function closeSidebar() {
+    sidebar?.classList.remove('open');
+    mobileNav?.setAttribute('aria-expanded', 'false');
+}
+
+mobileNav?.addEventListener('click', () => {
+    const open = sidebar?.classList.toggle('open') ?? false;
+    mobileNav.setAttribute('aria-expanded', String(open));
+});
+$('#sidebar-close')?.addEventListener('click', closeSidebar);
+sidebar?.addEventListener('click', event => {
+    if (event.target.closest('a')) closeSidebar();
+});
+
+for (const pre of document.querySelectorAll('pre')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'codebox';
+    pre.before(wrap);
+    const head = document.createElement('div');
+    head.className = 'codehead';
+    const language = document.createElement('span');
+    language.textContent = pre.firstElementChild?.className.replace('language-', '') || 'Source';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy code example');
+    button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(pre.textContent.trimEnd());
+            button.textContent = 'Copied';
+            button.setAttribute('aria-label', 'Code copied');
+        } catch {
+            button.textContent = 'Select code to copy';
+        }
+        setTimeout(() => {
+            button.textContent = 'Copy';
+            button.setAttribute('aria-label', 'Copy code example');
+        }, 1600);
+    });
+    head.append(language, button);
+    wrap.append(head, pre);
+}
+
+const toc = $('#toc-links');
+for (const [index, heading] of [...document.querySelectorAll('main h2')].entries()) {
+    heading.id ||= `section-${index}`;
+    if (!toc) continue;
+    const link = document.createElement('a');
+    link.href = `#${heading.id}`;
+    link.textContent = heading.textContent;
+    toc.append(link);
+}
+
+const dialog = $('#search-dialog');
+const search = $('#search');
+const results = $('#search-results');
+const status = $('#search-status');
+const searchOpen = $('#search-open');
+let index = [];
+let activeIndex = -1;
+try { index = (await import('./search-index.js')).default; } catch {}
+
+const normalize = value => value
+    .toLocaleLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .trim();
+
+function scorePage(page, query, terms) {
+    const title = normalize(page.title);
+    const category = normalize(page.category);
+    const description = normalize(page.description);
+    const body = normalize(page.text || '');
+    const allText = `${title} ${category} ${description} ${body}`;
+    let score = 0;
+
+    if (title === query) score += 300;
+    else if (title.startsWith(query)) score += 190;
+    else if (title.includes(query)) score += 140;
+    if (category === query) score += 90;
+    else if (category.includes(query)) score += 50;
+    if (description.includes(query)) score += 55;
+    if (body.includes(query)) score += 18;
+
+    for (const term of terms) {
+        if (title.split(/[^a-z0-9]+/).some(word => word.startsWith(term))) score += 38;
+        if (category.includes(term)) score += 18;
+        if (description.includes(term)) score += 12;
+        if (body.includes(term)) score += 3;
+    }
+    return terms.length && terms.every(term => allText.includes(term)) ? score + 20 : 0;
+}
+
+function setActive(nextIndex) {
+    const options = [...results.querySelectorAll('[role="option"]')];
+    if (!options.length) {
+        activeIndex = -1;
+        search?.setAttribute('aria-activedescendant', '');
+        return;
+    }
+    activeIndex = (nextIndex + options.length) % options.length;
+    options.forEach((option, index) => {
+        const selected = index === activeIndex;
+        option.setAttribute('aria-selected', String(selected));
+        option.classList.toggle('is-active', selected);
+    });
+    search?.setAttribute('aria-activedescendant', options[activeIndex].id);
+    options[activeIndex].scrollIntoView({block: 'nearest'});
+}
+
+function renderResults() {
+    if (!results || !search) return;
+    const query = normalize(search.value);
+    const terms = query.split(/\s+/).filter(Boolean);
+    results.replaceChildren();
+    activeIndex = -1;
+    search.setAttribute('aria-activedescendant', '');
+
+    const ranked = query
+        ? index.map(page => ({page, score: scorePage(page, query, terms)}))
+            .filter(result => result.score > 0)
+            .sort((a, b) => b.score - a.score || a.page.title.localeCompare(b.page.title))
+            .slice(0, 10)
+        : ['install', 'playground', 'catalogue', 'api-reference', 'html-api']
+            .map(href => ({page: index.find(page => page.href === `${href}.html`)}))
+            .filter(result => result.page);
+
+    search.setAttribute('aria-expanded', String(Boolean(ranked.length)));
+    if (status) status.textContent = query ? `${ranked.length} ${ranked.length === 1 ? 'result' : 'results'}` : 'Popular pages';
+
+    for (const [indexNumber, result] of ranked.entries()) {
+        const page = result.page;
+        const link = document.createElement('a');
+        link.id = `search-result-${indexNumber}`;
+        link.href = page.href;
+        link.setAttribute('role', 'option');
+        link.setAttribute('aria-selected', 'false');
+        link.className = 'search-result';
+        const copy = document.createElement('span');
+        copy.className = 'search-result-copy';
+        const title = document.createElement('strong');
+        title.textContent = page.title;
+        const description = document.createElement('small');
+        description.textContent = page.description;
+        copy.append(title, description);
+        const category = document.createElement('span');
+        category.className = 'search-result-category';
+        category.textContent = page.category;
+        link.append(copy, category);
+        results.append(link);
+    }
+
+    if (!ranked.length) {
+        const empty = document.createElement('div');
+        empty.className = 'search-empty';
+        const title = document.createElement('strong');
+        title.textContent = 'No results found';
+        const hint = document.createElement('span');
+        hint.textContent = 'Try an API name, framework or interaction.';
+        empty.append(title, hint);
+        results.append(empty);
+    }
+}
+
+function openSearch() {
+    if (!dialog?.showModal) return;
+    if (!dialog.open) dialog.showModal();
+    renderResults();
+    requestAnimationFrame(() => search?.focus());
+}
+
+searchOpen?.addEventListener('click', openSearch);
+$('#search-close')?.addEventListener('click', () => dialog?.close());
+dialog?.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+});
+dialog?.addEventListener('close', () => searchOpen?.focus());
+search?.addEventListener('input', renderResults);
+search?.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setActive(activeIndex + 1);
+    } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setActive(activeIndex < 0 ? results.querySelectorAll('[role="option"]').length - 1 : activeIndex - 1);
+    } else if (event.key === 'Enter' && activeIndex >= 0) {
+        event.preventDefault();
+        results.querySelectorAll('[role="option"]')[activeIndex]?.click();
+    } else if (event.key === 'Escape') {
+        event.preventDefault();
+        dialog?.close();
+    }
+});
+
+document.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        openSearch();
+    } else if (event.key === '/' && !event.metaKey && !event.ctrlKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+        event.preventDefault();
+        openSearch();
+    }
+    if (event.key === 'Escape') closeSidebar();
+});
+
+const catalogueFilter = $('#catalogue-filter');
+catalogueFilter?.addEventListener('input', () => {
+    const query = normalize(catalogueFilter.value);
+    for (const card of document.querySelectorAll('[data-catalogue]')) {
+        card.hidden = !normalize(card.textContent).includes(query);
+    }
+});
