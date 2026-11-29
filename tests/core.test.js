@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {debounce,latestRequest,singleFlight,optimistic,normalize,undoAction,staleCache,menuAim,loadingIndicator} from '../src/index.js';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+test('debounce flushes latest arguments once',()=>{let values=[];const d=debounce(x=>values.push(x));d(1);d(2);d.flush();d.flush();assert.deepEqual(values,[2]);});
+test('debounce cancellation',async()=>{let n=0;const d=debounce(()=>n++,5);d();d.cancel();await sleep(15);assert.equal(n,0);});
+test('latest request rejects obsolete results even without abort support',async()=>{let resolve;const r=latestRequest((_,x)=>x===1?new Promise(r=>resolve=r):x);const first=r.run(1);assert.deepEqual(await r.run(2),{status:'success',value:2});resolve(1);assert.equal((await first).status,'stale');});
+test('single flight prevents concurrent work and resets on failure',async()=>{let reject;const f=singleFlight(()=>new Promise((_,r)=>reject=r));const first=f.run();assert.equal((await f.run()).status,'busy');reject(Error('failed'));await assert.rejects(first);assert.equal(f.busy,false);});
+test('optimistic rollback',async()=>{let v=1;const o=optimistic({read:()=>v,write:x=>v=x,request:async()=>{throw Error('failed')}});assert.equal((await o.run(2)).status,'error');assert.equal(v,1);});
+test('normalization preserves email local part',()=>{assert.equal(normalize.email(' User@EXAMPLE.COM '),'User@example.com');assert.equal(normalize.phone('+31 (6) 123-45678'),'+31612345678');});
+test('undo cancels pending commit',async()=>{let local=false,commits=0;const u=undoAction({apply:()=>local=true,revert:()=>local=false,commit:()=>commits++,duration:5});u.start();assert.equal(local,true);assert.equal(u.undo(),true);await sleep(15);assert.equal(commits,0);assert.equal(local,false);});
+test('cache deduplicates and clear suppresses stale result',async()=>{let resolve,calls=0;const c=staleCache();const fetcher=()=>{calls++;return new Promise(r=>resolve=r)};const a=c.read('key',fetcher),b=c.read('key',fetcher);await Promise.resolve();assert.equal(calls,1);c.clear();resolve(42);assert.equal(await a,undefined);assert.equal(await b,undefined);});
+test('menu aim delays diagonal motion and switches outside triangle',async()=>{const m=menuAim({delay:15});let n=0;const panel={getBoundingClientRect:()=>({left:100,right:200,top:0,bottom:100})};m.remember({clientX:0,clientY:20});m.request({pointerType:'mouse',clientX:50,clientY:30},panel,()=>n++);assert.equal(n,0);await sleep(25);assert.equal(n,1);m.remember({clientX:0,clientY:20});m.request({pointerType:'mouse',clientX:10,clientY:150},panel,()=>n++);assert.equal(n,2);m.destroy();});
+test('short loading never displays spinner',async()=>{const values=[];const l=loadingIndicator(v=>values.push(v),{delay:10});l.start();l.stop();await sleep(20);assert.deepEqual(values,[]);l.destroy();});
