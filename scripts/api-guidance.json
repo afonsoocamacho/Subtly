@@ -1,0 +1,176 @@
+{
+  "capturefocus": {
+    "context": "Call captureFocus() immediately before opening a dialog. It remembers the currently focused element and returns a restore function; it does not move focus into the dialog or trap it.",
+    "lifecycle": "Call the returned function after the dialog closes. It restores focus only when the original element is still connected to the document.",
+    "safety": "Use a native dialog or an accessible modal for focus containment. Avoid adding a second focus trap to a component that already manages focus.",
+    "check": "Open using the keyboard, close with the dialog's control, and confirm focus returns to the opener. Also test closing after the opener has been removed."
+  },
+  "debounce": {
+    "context": "Wrap an expensive callback, then call the returned function with the latest input. Repeated calls restart the timer; the callback receives the most recent arguments and receiver. The default delay is 250 ms.",
+    "lifecycle": "cancel() drops queued work. flush() runs queued work immediately. Cancel pending work when the component unmounts to avoid updating a removed view.",
+    "safety": "Use this for search or draft updates. Keep typing, focus, validation recovery and critical submit feedback immediate.",
+    "check": "Type several characters quickly and confirm one callback runs after the pause. Unmount before the delay ends and confirm the callback does not run."
+  },
+  "draftrecovery": {
+    "context": "Create an instance with a user/form-specific key and an explicit fields allowlist. save(data) queues a sessionStorage write; load() returns allowed values or null when no valid draft exists. Defaults: 24-hour TTL, 300 ms delay and version 1.",
+    "lifecycle": "flush() persists pending data immediately. clear() removes the draft. destroy() flushes pending data and removes the pagehide listener. Clear after a confirmed save and on logout; change version when the form shape changes.",
+    "safety": "Only store non-sensitive fields. Never persist passwords, payment details or access tokens. Session storage is available to same-origin scripts and may be blocked or unavailable.",
+    "check": "Save allowed and unlisted fields, then restore and verify only the allowlisted fields return. Check expired drafts, version changes, blocked storage and a confirmed save."
+  },
+  "dragintent": {
+    "context": "Attach the helper to a dedicated handle. A primary pointer press starts a session; onStart runs only after movement passes the threshold, which defaults to 5 px. onMove receives viewport-relative dx and dy values.",
+    "lifecycle": "The returned cleanup removes pointer listeners and releases capture. onEnd receives cancelled=true if capture is lost, the pointer is cancelled, or cleanup ends an active drag.",
+    "safety": "Dragging needs a keyboard alternative such as move buttons or arrow-key controls. Choose touch-action on the handle deliberately: none prevents touch scrolling there.",
+    "check": "Check small movements do not drag. Test pointer cancellation, releasing outside the handle, touch scrolling and equivalent movement using a keyboard."
+  },
+  "fieldvalidation": {
+    "context": "Provide a field plus validate(value, field) and render(message, field). Validation starts after the first blur or explicit check(), then runs during correction. Return an error string or an empty string from validate.",
+    "lifecycle": "check() marks the field touched and returns whether it is valid. reset() clears its touched state and rendered error. destroy() removes the blur, input and composition listeners.",
+    "safety": "The render callback owns visible error text, aria-invalid and aria-describedby. Validate on submit and on the server too; preserve entered values after failures.",
+    "check": "Submit an empty field, correct it, and verify the error clears. Test keyboard navigation, screen-reader error association and text composition."
+  },
+  "floating": {
+    "context": "Install @floating-ui/dom and import from subtly/floating. Call floating(trigger, panel, options) after the panel is mounted and visible. It positions the panel, flips or shifts near edges, and limits its available size.",
+    "lifecycle": "The return value is cleanup for auto-update listeners. Call it when closing or unmounting; create a fresh instance when reopening. onPlacement receives the final placement after collision handling.",
+    "safety": "Positioning alone does not supply ARIA, focus management, keyboard navigation or dismissal. Those remain responsibilities of the overlay component.",
+    "check": "Open near every viewport edge, resize and scroll, then verify the panel stays reachable. Test focus entry, Escape, outside dismissal and small screens."
+  },
+  "focusinvalid": {
+    "context": "Call focusInvalid(form) after a failed submission. It finds the first matching invalid field that is visible, enabled and outside inert content, focuses it and returns that element, or null.",
+    "lifecycle": "This is a one-off operation with no persistent listeners. For custom widgets, pass a selector matching the widget's focusable trigger rather than its hidden backing input.",
+    "safety": "Moving focus is only part of error recovery. Keep a visible error message associated with the field, preserve values and validate on the server.",
+    "check": "Submit multiple invalid fields and confirm the first visible field receives focus. Hidden, disabled and inert controls should be skipped."
+  },
+  "hoverintent": {
+    "context": "Attach hoverIntent(element, callbacks) to delay a mouse preview until pointer movement settles. Defaults are 150 ms opening delay, 120 ms closing delay and a 6 px movement threshold.",
+    "lifecycle": "The returned cleanup cancels timers and removes pointer listeners. Mount once per trigger and clean up when the trigger or its view is removed.",
+    "safety": "The utility listens to mouse pointer events. Add focus and click/tap activation separately, and keep interactive preview content reachable when moving off the trigger.",
+    "check": "Sweep across the trigger quickly, then hover deliberately. Check focus, tap and click alternatives, and moving the pointer into the preview."
+  },
+  "inputmodality": {
+    "context": "Create one tracker with an optional onChange callback. current begins as unknown, then reflects the last meaningful keyboard or pointer input. This describes the last interaction, not the visitor's device type.",
+    "lifecycle": "Read current when needed. destroy() removes its captured pointerdown and keydown listeners; avoid creating a tracker for every button.",
+    "safety": "Prefer :focus-visible for focus rings. Do not hide essential controls or keyboard feedback based on an assumed input device.",
+    "check": "Switch between keyboard, mouse and touch. Confirm focus remains visible when navigating with Tab and controls still work after switching methods."
+  },
+  "intentprefetch": {
+    "context": "Attach the helper to a root containing explicitly opted-in links. After mouse hover or keyboard focus, it adds same-origin document prefetch hints. Defaults: 120 ms delay, 12 unique URLs per instance.",
+    "lifecycle": "The returned cleanup cancels the timer, removes listeners and removes the hints it created. Browsers may ignore prefetch hints; they do not guarantee a fetch or faster navigation.",
+    "safety": "Opt in only safe, cacheable GET pages. Exclude logout, checkout, action links and private token URLs. The helper also checks connection-saving signals.",
+    "check": "Hover or focus an eligible link and inspect for a prefetch hint. Verify excluded links, cross-origin pages and download links are not prefetched."
+  },
+  "interruptiblemotion": {
+    "context": "Create an instance for an element, then call to(target, options) to animate selected style properties. It reads the current computed values so a new transition can begin from the current visual state. Defaults: 180 ms and ease-out.",
+    "lifecycle": "A new transition cancels the prior animation. destroy() cancels the active animation. The final target style is written to the element.",
+    "safety": "The helper skips animation when reduced motion is requested. Keep information and controls available without motion and avoid animating properties that disrupt reading.",
+    "check": "Toggle repeatedly during the transition and check for jumps or queued motion. Enable reduced motion and verify the target state still appears."
+  },
+  "latestrequest": {
+    "context": "Wrap task(signal, ...args), then call run(...args) for each new query. Each run aborts the previous signal and uses a generation check so an older result cannot become the newest successful result.",
+    "lifecycle": "run() resolves with success and value, error and error, or stale. Render only a successful current result. cancel() and destroy() invalidate pending work and abort the current signal.",
+    "safety": "Aborting a client request does not reverse a server-side action. Use this for replaceable reads and keep error and loading feedback accessible.",
+    "check": "Start a slow request followed by a fast one, including a task that ignores AbortSignal. Confirm the slow result never replaces the latest result."
+  },
+  "liveannouncer": {
+    "context": "Create a persistent empty live region before updates occur. announce(message) writes a text update after a short delay. The default priority is polite; include the visually hidden CSS so the region remains accessible.",
+    "lifecycle": "Reuse the instance for related updates. destroy() cancels the pending announcement and removes the live-region element.",
+    "safety": "Use assertive only for urgent interruptions. Avoid duplicate announcements of visible focused errors, and do not move focus to routine status updates.",
+    "check": "Use a screen reader to check one useful announcement per update. Confirm routine updates do not interrupt typing or move keyboard focus."
+  },
+  "loadingindicator": {
+    "context": "Provide render(show) for a loading region. start() waits before showing the visual indicator; stop() enforces a minimum visible duration to avoid flashes. Defaults: 200 ms delay and 300 ms minimum visibility.",
+    "lifecycle": "Use one instance per loading region. destroy() clears timers and hides the visual indicator when the region is removed.",
+    "safety": "aria-busy must track the real request state rather than the spinner's visual delay. Provide meaningful status text when a task needs an explanation.",
+    "check": "Compare fast and slow requests. Check that fast work does not flash a spinner, and that accessibility state clears when the request finishes."
+  },
+  "lockscroll": {
+    "context": "Call lockScroll() when an overlay needs to stop body scrolling. It saves the previous body styles and scroll position, accounts for scrollbar width, and returns a release function.",
+    "lifecycle": "Locks are reference-counted: each caller must release its own lock. Releasing the same callback twice is safe; the original scroll state returns after the last lock is released.",
+    "safety": "Do not apply a second lock when your modal library already provides one. Scroll locking does not manage focus or make the background inert.",
+    "check": "Open and close nested overlays, release each lock, and check the original scroll position returns. Test iOS Safari and content inside the overlay."
+  },
+  "menuaim": {
+    "context": "Create one instance per sibling submenu group. remember(event) records the pointer on the active trigger; request(event, panel, activate, side, key) delays a competing panel only while the mouse is heading toward the current submenu.",
+    "lifecycle": "Call cancel() when the pointer enters the panel or leaves the menu. destroy() clears pending work and the remembered pointer. Pass the actual side if the submenu flips position.",
+    "safety": "This manages pointer timing, not a complete ARIA menu. Click and keyboard activation should bypass the delay; add touch activation, dismissal and correct semantics separately.",
+    "check": "Move diagonally into the submenu, then directly toward another trigger. Check keyboard and tap activation are immediate and test flipped submenu positions."
+  },
+  "motionpreference": {
+    "context": "Subscribe to the system prefers-reduced-motion setting. onChange runs with the initial preference and whenever it changes. reduced exposes the current setting; duration(ms) returns zero when reduced motion is requested.",
+    "lifecycle": "Keep a subscription for the view that uses it. destroy() removes the media-query listener when the view is removed.",
+    "safety": "Reduced motion should preserve the outcome while reducing animation. Do not hide content or make completion depend on an animation event.",
+    "check": "Change the system setting while the page is open. Confirm the listener updates and every interaction still reaches its final usable state."
+  },
+  "navigationmemory": {
+    "context": "Create a memory instance and save(key, list, state) before leaving a list. It stores scroll coordinates plus a cloned state object; read(key) returns that state. Use keys that identify the route and list.",
+    "lifecycle": "Restore filters and render the list before calling restore(key, list). It returns whether a saved entry exists. clear() removes all entries; storage is memory-only, with 30 entries by default.",
+    "safety": "Restore a useful position without stealing focus. Avoid sharing an instance across user sessions or storing sensitive filter values unnecessarily.",
+    "check": "Scroll and filter a list, visit a detail view and return. Confirm state is restored after rendering and that missing entries are handled normally."
+  },
+  "nearviewport": {
+    "context": "Observe an element and run initialize() once it approaches the viewport. rootMargin defaults to 200px. The observer disconnects after initialization; when IntersectionObserver is unavailable, initialization runs immediately.",
+    "lifecycle": "The returned cleanup disconnects observation before initialization. If initialize creates listeners or widgets, manage those resources with their own cleanup.",
+    "safety": "Use for secondary content. Essential text, navigation and keyboard access must not depend on the observer running.",
+    "check": "Scroll the element into view and verify initialization happens once. Also test removing the element before intersection and the observer-free fallback."
+  },
+  "normalize": {
+    "context": "Use the pure whitespace(), email() and phone() helpers to clean common formatting. Each returns a string; email trims and lowercases only the domain, while phone removes common separators.",
+    "lifecycle": "These helpers create no listeners or timers, so there is no destroy step. Apply the returned value explicitly on blur or submission.",
+    "safety": "Normalization is not validation. Avoid rewriting text on every keystroke because that can move the caret or interrupt composition. Preserve email local-part casing.",
+    "check": "Try extra spaces, a mixed-case email local part and formatted phone numbers. Confirm invalid data is still validated and typing is not interrupted."
+  },
+  "optimistic": {
+    "context": "Supply read(), write(next), request(next) and optional onError. run(next) snapshots the current UI value, applies the new value immediately, then confirms with the request. The request must reject on server failure.",
+    "lifecycle": "Only one mutation runs per instance; further activations return busy. On failure, the previous snapshot is written back and the result reports error. Keep snapshots immutable.",
+    "safety": "Use only for reversible, low-risk changes. Do not optimistically confirm payments, admission, bookings or permissions; the server remains authoritative.",
+    "check": "Test a successful save, a rejected request and repeated activation while busy. Confirm rollback restores both the visual state and accessible state."
+  },
+  "outsidepress": {
+    "context": "Pass inside() returning the trigger, panel and any portalled descendants, plus dismiss(event). Dismissal occurs only when the same primary pointer starts and ends outside those elements.",
+    "lifecycle": "The returned cleanup removes captured document listeners. Re-evaluate inside elements through the callback so moved or portalled panels remain included.",
+    "safety": "Add Escape separately and let only the topmost overlay handle it. Focus return and focus containment belong to your overlay component.",
+    "check": "Press inside and release outside: the panel should stay open. Then press and release outside to dismiss, including portalled panel content."
+  },
+  "rovingfocus": {
+    "context": "Attach to a composite widget with a matching item selector, orientation and wrapping behavior. One enabled visible item receives tabindex=0; arrow keys, Home and End move between items. Disabled items are skipped.",
+    "lifecycle": "Call refresh() after items change. destroy() removes listeners and restores the original tabindex values for the tracked items.",
+    "safety": "Use for widgets such as toolbars that follow an arrow-key interaction model. Do not apply it to normal page navigation or form fields; your component still owns ARIA roles.",
+    "check": "Tab into and out of the widget, then test arrows, Home, End, disabled items and right-to-left layout. Confirm one normal Tab stop remains."
+  },
+  "singleflight": {
+    "context": "Wrap an async task and call run(...args). While a call is pending, further activations return status busy instead of starting another operation. busy exposes the current in-flight state.",
+    "lifecycle": "A successful result contains status success and value. Task failures reject, so handle them with try/catch. busy resets in finally after either outcome.",
+    "safety": "This prevents concurrent client calls only. Critical writes still need server-side idempotency. Keep disabled or busy controls understandable to keyboard and screen-reader users.",
+    "check": "Activate repeatedly while saving and confirm one task starts. Reject the task and verify an error appears and a later retry can run."
+  },
+  "stalecache": {
+    "context": "Create a cache for non-sensitive reads. read(key, fetcher, onValue) delivers cached data first, then refreshes stale data. Concurrent reads for the same key share pending work. Defaults: 30-second TTL, 50 entries.",
+    "lifecycle": "clear() empties the cache and invalidates pending delivery into the old cache generation. Scope the instance to one user/session and clear on logout. Data is not persisted to disk.",
+    "safety": "The fetcher must reject on HTTP errors. Distinguish stale data from a fresh response where that affects a decision, and avoid caching sensitive results.",
+    "check": "Load within the TTL, then after it expires. Verify cached data can appear before the refresh, failures are handled, and clearing prevents old results leaking into a new session."
+  },
+  "tooltipgroup": {
+    "context": "Share one timing instance across neighboring tooltip triggers. enter(key, show, hide) opens the chosen tooltip; the initial delay is 500 ms, followed by a 300 ms warm period for adjacent hints.",
+    "lifecycle": "leave(key) cancels or closes the matching tooltip. Pass immediate:true for keyboard focus. destroy() clears timing state and closes the current tooltip.",
+    "safety": "The helper controls timing only. Your tooltip needs an accessible description, Escape behavior where appropriate, and content that stays reachable when hover is required.",
+    "check": "Hover the first trigger, move to its neighbor and compare the delay. Focus a trigger with the keyboard and verify the hint appears immediately and can be dismissed."
+  },
+  "typeahead": {
+    "context": "Provide a root plus items() returning enabled visible options. Typed characters match item-label prefixes; repeated letters cycle matches. The default buffer timeout is 600 ms. label(item) can customize the searchable text.",
+    "lifecycle": "The return value is a cleanup function for the keydown listener. Update items() when options change; the helper does not manage selection or ARIA roles.",
+    "safety": "Use on a custom menu or listbox, not a text input. The helper skips composition and editable targets; combine it with the widget's own arrow-key navigation.",
+    "check": "Type a full prefix, repeat a letter to cycle and wait for the buffer to reset. Check disabled options and text-entry fields are not intercepted."
+  },
+  "undoaction": {
+    "context": "Provide apply(), revert(), commit() and an optional duration, defaulting to 5 seconds. start() applies a local preview and starts the undo window. The permanent commit runs after the deadline.",
+    "lifecycle": "undo() reverts while pending; finish() commits early. destroy() cancels a pending action and reverts its preview. Handle commit errors so the user can recover.",
+    "safety": "Use for reversible, low-risk changes and keep Undo keyboard accessible. Do not rely on a page-exit timer to complete a critical permanent write.",
+    "check": "Remove an item, undo before the deadline, then repeat and let it commit. Test commit rejection and unmounting during the undo window."
+  },
+  "unsavedchanges": {
+    "context": "Create a guard and call set(true) when edits become unsaved. It attaches beforeunload only while dirty. Read dirty for the current flag and call set(false) after the server confirms a save.",
+    "lifecycle": "destroy() removes the navigation warning. A client-side route change needs a separate router or Livewire guard; beforeunload does not cover every application navigation.",
+    "safety": "The browser controls warning text and may suppress the prompt, especially on mobile. Pair the guard with recovery or autosave for important work.",
+    "check": "Edit a field and try reloading or leaving the page, then save and repeat. Test your SPA router separately and confirm a successful save removes the guard."
+  }
+}

@@ -2,6 +2,8 @@ const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
 const sidebar = $('#sidebar');
 const mobileNav = $('#mobile-nav');
+const navBackdrop = $('#nav-backdrop');
+const mobileViewport = matchMedia('(max-width: 820px)');
 
 try {
     const savedTheme = localStorage.getItem('subtly-docs-theme');
@@ -15,15 +17,26 @@ $('#theme')?.addEventListener('click', () => {
 });
 
 function closeSidebar() {
+    const hadFocus = sidebar?.contains(document.activeElement);
     sidebar?.classList.remove('open');
     mobileNav?.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('nav-open');
+    if (navBackdrop) navBackdrop.hidden = true;
+    for (const node of document.querySelectorAll('main, .toc')) node.inert = false;
+    if (hadFocus) mobileNav?.focus();
 }
 
 mobileNav?.addEventListener('click', () => {
     const open = sidebar?.classList.toggle('open') ?? false;
     mobileNav.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('nav-open', open);
+    if (navBackdrop) navBackdrop.hidden = !open;
+    for (const node of document.querySelectorAll('main, .toc')) node.inert = open;
+    if (open) $('#sidebar-close')?.focus();
 });
 $('#sidebar-close')?.addEventListener('click', closeSidebar);
+navBackdrop?.addEventListener('click', closeSidebar);
+mobileViewport.addEventListener('change', () => closeSidebar());
 sidebar?.addEventListener('click', event => {
     if (event.target.closest('a')) closeSidebar();
 });
@@ -35,7 +48,8 @@ for (const pre of document.querySelectorAll('pre')) {
     const head = document.createElement('div');
     head.className = 'codehead';
     const language = document.createElement('span');
-    language.textContent = pre.firstElementChild?.className.replace('language-', '') || 'Source';
+    const lang = pre.firstElementChild?.className.replace('language-', '') || 'text';
+    language.textContent = ({js: 'JavaScript', javascript: 'JavaScript', jsx: 'JSX', ts: 'TypeScript', typescript: 'TypeScript', html: 'HTML', css: 'CSS', bash: 'Terminal', shell: 'Terminal', text: 'Source'})[lang] || lang;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'copy-button';
@@ -187,6 +201,9 @@ function openSearch() {
 }
 
 searchOpen?.addEventListener('click', openSearch);
+for (const trigger of document.querySelectorAll('[data-search-open]')) {
+    trigger.addEventListener('click', () => { closeSidebar(); openSearch(); });
+}
 $('#search-close')?.addEventListener('click', () => dialog?.close());
 dialog?.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
@@ -210,6 +227,13 @@ search?.addEventListener('keydown', event => {
 });
 
 document.addEventListener('keydown', event => {
+    if (event.key === 'Tab' && mobileViewport.matches && sidebar?.classList.contains('open') && !dialog?.open) {
+        const stops = [mobileNav, ...sidebar.querySelectorAll('button, summary, a[href], input')]
+            .filter(node => node && !node.disabled && node.getClientRects().length);
+        const first = stops[0], last = stops[stops.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         openSearch();

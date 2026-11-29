@@ -28,3 +28,5 @@ Push to the public repository. GitHub Actions validates the package and docs, bu
 - `README.md`, `DECLARATIVE.md`, `PUBLISHING.md`, `CHANGELOG.md`: source documentation.
 
 After editing page content or package modules, regenerate the site with `npm run docs:build` and commit the generated `docs/` files.
+
+The documentation build uses the pinned Python dependencies in `scripts/requirements-docs.txt`. Install them with `python3 -m pip install -r scripts/requirements-docs.txt` before `npm run docs:build`. Syntax highlighting is generated at build time, so the browser needs no highlighting library or external service.

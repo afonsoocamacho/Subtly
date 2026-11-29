@@ -25,7 +25,7 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm pack --dry-run
-      - run: python -m pip install mistune==3.2.1
+      - run: python -m pip install -r scripts/requirements-docs.txt
       - run: npm run docs:build
       - run: python scripts/validate-docs.py
       - uses: actions/configure-pages@v5
