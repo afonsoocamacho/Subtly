@@ -107,12 +107,32 @@ desktop_notes={
  'hoverIntent':'The hover delay can only be checked with a desktop mouse or trackpad. Keyboard focus and click can also activate the example.',
  'tooltipGroup':'The hover timing can only be checked with a desktop mouse or trackpad. Keyboard focus can also reveal each toolbar hint.'
 }
+api_action={
+'menuAim':'Keep nested menus on target','hoverIntent':'Open hover previews deliberately','tooltipGroup':'Coordinate toolbar hints','floating':'Keep popovers in view','captureFocus':'Return focus after a dialog','rovingFocus':'Move through a toolbar with arrow keys','lockScroll':'Prevent background scroll behind overlays','intentPrefetch':'Load likely next pages early','optimistic':'Show reversible changes instantly','draftRecovery':'Restore an interrupted draft','motionPreference':'Respect reduced-motion settings','interruptibleMotion':'Reverse motion smoothly','inputModality':'Detect keyboard, touch and pointer use','debounce':'Wait until typing pauses','latestRequest':'Keep the newest search result','singleFlight':'Prevent duplicate submissions','loadingIndicator':'Show loading only when needed','fieldValidation':'Show helpful field errors','normalize':'Clean common input formatting','focusInvalid':'Focus the first invalid field','unsavedChanges':'Warn before losing edits','typeahead':'Jump to items by typing','outsidePress':'Close a layer from outside','navigationMemory':'Restore a list position','undoAction':'Offer a quick undo','liveAnnouncer':'Announce updates accessibly','dragIntent':'Start dragging after clear movement','staleCache':'Reuse recent read data','nearViewport':'Load secondary content near view'
+}
+api_group={
+'menuAim':'Menus & navigation','tooltipGroup':'Menus & navigation','floating':'Menus & navigation','typeahead':'Menus & navigation','navigationMemory':'Menus & navigation',
+'hoverIntent':'Pointer & overlays','outsidePress':'Pointer & overlays','dragIntent':'Pointer & overlays','lockScroll':'Pointer & overlays','intentPrefetch':'Pointer & overlays',
+'draftRecovery':'Forms & drafts','fieldValidation':'Forms & drafts','normalize':'Forms & drafts','focusInvalid':'Forms & drafts','unsavedChanges':'Forms & drafts',
+'debounce':'Search & loading','latestRequest':'Search & loading','singleFlight':'Search & loading','loadingIndicator':'Search & loading','staleCache':'Search & loading','nearViewport':'Search & loading',
+'optimistic':'Feedback & undo','undoAction':'Feedback & undo','liveAnnouncer':'Feedback & undo',
+'captureFocus':'Keyboard & motion','rovingFocus':'Keyboard & motion','inputModality':'Keyboard & motion','motionPreference':'Keyboard & motion','interruptibleMotion':'Keyboard & motion'
+}
+task_sections=[
+('Menus & navigation','Keep menus predictable, help people find items, and restore where they were.'),
+('Pointer & overlays','Make hover, dragging, and floating layers respond at the right time.'),
+('Forms & drafts','Help people enter information, correct mistakes, and keep safe drafts.'),
+('Search & loading','Keep search results current and avoid duplicate or distracting work.'),
+('Feedback & undo','Show what changed, announce status, and give people a way to recover.'),
+('Keyboard & motion','Make keyboard movement and animation behave clearly and accessibly.')
+]
 missing_examples={name for _,name,_,_ in rows if name not in examples}
 missing_improvements={name for _,name,_,_ in rows if name not in improvements}
-if missing_examples or missing_improvements:
- raise SystemExit(f'Missing API docs: examples={sorted(missing_examples)}, improvements={sorted(missing_improvements)}')
+missing_groups={name for _,name,_,_ in rows if name not in api_group}
+if missing_examples or missing_improvements or missing_groups:
+ raise SystemExit(f'Missing API docs: examples={sorted(missing_examples)}, improvements={sorted(missing_improvements)}, groups={sorted(missing_groups)}')
 for module,name,use,opts in rows:
- slug='api-'+re.sub(r'[^a-z0-9]+','-',name.lower()); source=(base/'src'/f'{module}.js').read_text(); body=f'<p class="lede">{esc(use)}.</p><div class="meta"><span class="tag">Available in v0.1.1</span><span class="tag">{esc(module)}.js</span></div>'
+ slug='api-'+re.sub(r'[^a-z0-9]+','-',name.lower()); source=(base/'src'/f'{module}.js').read_text(); body=f'<p class="lede">{esc(api_action[name])}. {esc(use)}.</p><div class="meta"><span class="tag">Available in v0.1.1</span><span class="tag">{esc(module)}.js</span></div>'
  body+=f'<aside class="improvement"><span>What this improves</span><p>{esc(improvements.get(name,"Makes this interaction clearer and more predictable while keeping behavior under your application’s control."))}</p></aside>'
  if name in examples:
   instruction,markup,js=examples[name];body+=f'<h2 id="example">Try it</h2><p>{esc(instruction)}</p>'
@@ -120,11 +140,11 @@ for module,name,use,opts in rows:
   sample="import * as kit from 'subtly';\nconst el = document.querySelector('#your-component');\nconst status = text => { el.querySelector('.demo-status').textContent = text; };\nconst wait = ms => new Promise(resolve => setTimeout(resolve, ms));\n\nfunction mount() {\n"+'\n'.join('  '+line for line in js.splitlines())+'\n}\nconst cleanup = mount();\n// On unmount: cleanup?.();'
   if name=='floating':
    sample="import { floating } from 'subtly/floating';\n// Install the optional peer: npm install @floating-ui/dom\n\nconst root = document.querySelector('#your-component');\nconst trigger = root.querySelector('.floating-trigger');\nconst panel = root.querySelector('.floating-panel');\nlet stop;\nfunction open() {\n  panel.hidden = false;\n  stop = floating(trigger, panel, {\n    placement: 'bottom-start',\n    gap: 8,\n    padding: 12,\n    onPlacement(placement) { status('Open · placed ' + placement); }\n  });\n}\nfunction close() {\n  stop?.();\n  panel.hidden = true;\n  trigger.focus();\n}\ntrigger.addEventListener('click', () => panel.hidden ? open() : close());\nroot.querySelector('.floating-close').addEventListener('click', close);\n// On unmount: stop?.();"
-  body+=demo(name,markup)+ '<h2>Implementation</h2><p>Example markup. Place it inside a dedicated component root.</p>'+code('<div id="your-component">\n'+markup+'\n</div>','html')+'<p>JavaScript: <code>el</code> is the component root; <code>status</code> writes plain text to its status element. <code>wait</code> is a local simulated delay. For data attributes, start the declarative runtime once at app level (see Installation). Example layout classes are documentation-only; use your own CSS or the supplied site stylesheet. Any returned cleanup should run when the component unmounts. For dynamic components, bind your own listeners with an AbortController and abort on cleanup.</p>'+code(sample)
+  body+=demo(name,markup)+ '<h2>Add it to your project</h2><ol class="implementation-steps"><li><strong>Start with the example.</strong> Copy its HTML into the component where this behavior belongs.</li><li><strong>Connect the utility.</strong> Initialize it after that component’s elements exist. Replace demo-only status messages or simulated requests with your app’s own UI and data.</li><li><strong>Clean it up.</strong> Call the returned function or <code>destroy()</code> when the component is removed. See the lifecycle notes below for this utility’s exact cleanup method.</li></ol><p class="code-caption">Markup · add these controls to your component</p>'+code('<div id="your-component">\n'+markup+'\n</div>','html')+'<p class="code-caption">JavaScript · this is the real utility wiring used by the live example</p><p class="implementation-note">The example is scoped to <code>#your-component</code>. Update that selector and keep the behavior inside your framework’s mount/setup lifecycle. Any <code>wait()</code> call is a local demo delay, not a production request.</p>'+code(sample)
  else:
   body+='<h2>Implementation</h2><p>Integration recipe. Element references are supplied by your own component.</p>'+code(("import { "+name+" } from 'subtly';\n\n" if name!='floating' else '')+recipes.get(name,'// See source and API contract below.'))
  body+=f'<h2>API and lifecycle</h2><p>{esc(opts)}.</p><h2>Accessibility and safety</h2><p>{esc(cautions.get(name,"Initialize after the DOM is available. Keep native controls and keyboard interactions intact; release listeners and timers on unmount."))}</p><details class="doc-source"><summary>View documented module source</summary>{code(source)}</details>'
- add(slug,name+'()',catmap[module],use,body)
+ add(slug,name+'()',api_group[name],use,body)
 # Runtime and full existing references.
 add('html-api','HTML data attributes','HTML & CSS','All six built-in behaviors and their events',md(re.sub(r'^# .*\n', '', (base/'DECLARATIVE.md').read_text(),count=1)))
 add('api-reference','Complete API reference','Reference','All public exports, options and cleanup contracts',md(re.sub(r'^# .*\n', '', readme,count=1)))
@@ -177,9 +197,29 @@ add('publishing','Publishing & releases','Resources','GitHub repository, tags an
 add('changelog','Changelog','Resources','Package release history',md(re.sub(r'^# .*\n', '', (base/'CHANGELOG.md').read_text(), count=1)))
 # Catalogue and landing.
 api_pages=[(k,v) for k,v in pages.items() if k.startswith('api-') and k!='api-reference']
-def card(k,v,i=0):return f'<a class="feature" href="{k}.html" data-catalogue><span class="num">{i:02d} / {esc(v["category"])}</span><span class="arrow">↗</span><b>{esc(v["title"])}</b><p>{esc(v["description"])}</p></a>'
-add('catalogue','Interaction catalogue','Explore','Browse all available interaction primitives','<p class="lede">Search and explore the implemented API. Every primitive has a dedicated reference, and selected utilities have working examples.</p><label for="catalogue-filter">Filter interactions</label><input class="catalogue-filter" id="catalogue-filter" placeholder="Search by name or purpose"><div class="cards">'+''.join(card(k,v,i+1) for i,(k,v) in enumerate(api_pages))+'</div>')
-add('playground','Live playground','Explore','Try the implemented behaviors in one place','<p class="lede">All demos below run the actual bundled package. Network requests are simulated locally. No external service or account required.</p>'+''.join(f'<h2 id="{name.lower()}">{esc(name)}()</h2><p>{esc(instruction)}</p>'+demo(name,markup.replace('href="#example"','href="#menuaim"'))+f'<p><a href="api-{name.lower()}.html">Implementation and API →</a></p>' for name,(instruction,markup,js) in examples.items()))
+def card(k,v,i=0):
+ title=v['title'];tool=title[:-2] if title.endswith('()') else None
+ label=api_action.get(tool,title)
+ api=f'<code class="feature-api">{esc(title)}</code>' if tool else ''
+ return f'<a class="feature" href="{k}.html" data-catalogue><span class="num">{i:02d} / {esc(v["category"])}</span><span class="arrow">↗</span><b>{esc(label)}</b>{api}<p>{esc(v["description"])}</p></a>'
+def task_cards(group):
+ return ''.join(card(k,v,i+1) for i,(k,v) in enumerate((item for item in api_pages if api_group[item[1]['title'][:-2]]==group)))
+api_links=[]
+for label,description in task_sections:
+ api_links.append(f'<section class="task-section"><div class="task-section-heading"><span class="eyebrow">{esc(label)}</span><p>{esc(description)}</p></div><div class="cards">{task_cards(label)}</div></section>')
+add('catalogue','Interaction catalogue','Explore','Browse all available interaction primitives','<p class="lede">Start with the task you want to improve. Every card names the user-facing job first and the export to import second.</p><label for="catalogue-filter">Find a tool</label><input class="catalogue-filter" id="catalogue-filter" placeholder="Search by task, name, or problem">'+''.join(api_links))
+playground=[]
+for group,description in task_sections:
+ items=[(name,value) for name,value in examples.items() if api_group[name]==group]
+ if not items: continue
+ playground.append(f'<section class="playground-group"><h2>{esc(group)}</h2><p>{esc(description)}</p>')
+ for name,(instruction,markup,js) in items:
+  playground.append(f'<article class="playground-item" id="{name.lower()}"><div class="playground-item-heading"><h3>{esc(api_action[name])}</h3><code>{esc(name)}()</code></div><p>{esc(instruction)}</p>')
+  if name in desktop_notes: playground.append(f'<p class="desktop-note"><strong>Desktop check:</strong> {esc(desktop_notes[name])}</p>')
+  playground_markup=markup.replace('href="#example"',f'href="#{name.lower()}"')
+  playground.append(demo(name,playground_markup)+f'<p><a class="text-link" href="api-{name.lower()}.html">Read the implementation guide <span aria-hidden="true">→</span></a></p></article>')
+ playground.append('</section>')
+add('playground','Live playground','Explore','Try the implemented behaviors in one place','<p class="lede">All examples use Subtly’s real utilities. Network actions are local simulations, so you can explore safely without an account or backend.</p>'+''.join(playground))
 home_body = (
     '''<section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>Small interaction primitives</div><h1>Better interactions.<br>Less friction.</h1><p class="lede">A framework-independent toolkit for interfaces that respond with better timing, clearer feedback and accessible behavior.</p><div class="actions"><a class="button primary" href="install.html">Get started <span aria-hidden="true">↗</span></a><a class="button" href="playground.html">Try the examples</a></div><div class="hero-install"><span class="hero-install-label">Get started in one command</span><code>npm install subtly</code></div></div><div class="hero-window"><div class="window-bar"><span class="window-dots"><i></i><i></i><i></i></span><span>thoughtful-interactions.js</span><span class="window-ready">● Ready</span></div><div class="window-content"><div class="window-eyebrow">A small example</div><div class="window-preview"><button type="button" class="preview-trigger">Preview item <span aria-hidden="true">↗</span></button><div class="preview-card"><span class="preview-icon">S</span><div><strong>Respond with intent</strong><small>Show helpful feedback at the right moment.</small></div></div></div><div class="window-code"><span>01</span> <code>import { hoverIntent } from 'subtly';</code><br><span>02</span> <code>const stop = hoverIntent(button, show);</code><br><span>03</span> <code>// clean up when the view unmounts</code></div></div></div></section><div class="home-proof"><span>Native ES modules</span><span>No framework required</span><span>Accessible by default</span><span>Published as <code>subtly</code></span></div><h2 id="experience">See it in action</h2><p>Move diagonally through the example menu. Subtly keeps the current panel open while your pointer moves toward it.</p>'''
     + demo('menuAim',examples['menuAim'][1].replace('href="#example"','href="#experience"'))
@@ -195,28 +235,35 @@ add('index','Subtly','Start here','A small toolkit for thoughtful web interactio
 
 # Use a single static page per reference to make deep links and GitHub Pages reliable.
 nav_groups=[
-    ('Start here',['index','install']),
-    ('Explore',['catalogue','playground']),
-    ('HTML & CSS',['html-api','css']),
-    ('Navigation',[k for k,v in pages.items() if v['category']=='Navigation']),
-    ('Pointer',[k for k,v in pages.items() if v['category']=='Pointer']),
-    ('Accessibility',[k for k,v in pages.items() if v['category']=='Accessibility']),
-    ('Forms',[k for k,v in pages.items() if v['category']=='Forms']),
-    ('Performance',[k for k,v in pages.items() if v['category']=='Performance']),
-    ('Feedback',[k for k,v in pages.items() if v['category']=='Feedback']),
-    ('Motion',[k for k,v in pages.items() if v['category']=='Motion']),
-    ('Framework guides',[k for k,v in pages.items() if v['category']=='Framework guides']),
-    ('Reference',['api-reference','patterns','roadmap','changelog','publishing']),
+    ('Start here','Install Subtly and connect your first behavior.',['index','install']),
+    ('Explore examples','Try the tools before adding them to a project.',['catalogue','playground']),
+    ('HTML and styles','Use declarative HTML attributes and optional CSS.',['html-api','css']),
 ]
+for label,description in task_sections:
+    keys=['api-'+re.sub(r'[^a-z0-9]+','-',name.lower()) for name in api_action if api_group[name]==label]
+    nav_groups.append((label,description,keys))
+nav_groups.extend([
+    ('Framework guides','Install and initialize Subtly in your existing stack.',[k for k,v in pages.items() if v['category']=='Framework guides']),
+    ('Reference','Browse complete API, patterns, version notes and release guidance.',['api-reference','patterns','roadmap','changelog','publishing']),
+])
 for slug,p in pages.items():
  nav=''
- for label,keys in nav_groups:
+ for label,description,keys in nav_groups:
   members=[(key,pages[key]) for key in keys if key in pages]
   if not members: continue
   opened=' open' if any(key==slug for key,_ in members) else ''
-  nav+=f'<details class="nav-group"{opened}><summary><span>{esc(label)}</span><span class="nav-count" aria-hidden="true">{len(members)}</span></summary><nav class="nav-items" aria-label="{esc(label)}">'+''.join(f'<a href="{key}.html"'+(' aria-current="page"' if key==slug else '')+'>'+esc('Overview' if key=='index' else item['title'])+'</a>' for key,item in members)+'</nav></details>'
+  links=[]
+  for key,item in members:
+   active=' aria-current="page"' if key==slug else ''
+   tool=item['title'][:-2] if item['title'].endswith('()') else None
+   if tool in api_action:
+    label_html=f'<span class="nav-link-title">{esc(api_action[tool])}</span><code>{esc(item["title"])}</code>'
+   else:
+    label_html=f'<span class="nav-link-title">{esc('Overview' if key=='index' else item["title"])}</span>'
+   links.append(f'<a href="{key}.html"{active}>{label_html}</a>')
+  nav+=f'<details class="nav-group"{opened}><summary><span>{esc(label)}</span><span class="nav-count" aria-hidden="true">{len(members)}</span></summary><p class="nav-group-description">{esc(description)}</p><nav class="nav-items" aria-label="{esc(label)}">'+''.join(links)+'</nav></details>'
  title='' if slug=='index' else f'<div class="crumb">{esc(p["category"])}</div><h1>{esc(p["title"])}</h1>'
- out=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{esc(p['description'])}"><meta name="theme-color" content="#09090b"><title>{esc(p['title'])} | Subtly</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/kit/interactions.css"><script type="module" src="assets/site.js"></script><script type="module" src="assets/demos.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><button class="mobile-nav" id="mobile-nav" aria-label="Open documentation navigation" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button><a class="brand" href="index.html"><span class="logo">s</span><span>Subtly</span></a><span class="version">v0.1.1</span><button class="search-trigger" id="search-open" type="button" aria-haspopup="dialog" aria-controls="search-dialog"><span class="search-symbol" aria-hidden="true">⌕</span><span class="search-trigger-label">Search documentation</span><kbd>⌘ K</kbd></button><button id="theme" class="theme-toggle" type="button" aria-label="Toggle light or dark theme">◐</button></header><div class="layout"><aside id="sidebar" class="sidebar" aria-label="Documentation navigation"><div class="sidebar-top"><span>Documentation</span><button id="sidebar-close" type="button" aria-label="Close navigation">×</button></div>{nav}</aside><main id="main">{title}{p['body']}<footer class="foot">Subtly · v0.1.1 · Thoughtful interactions for the web.</footer></main><aside class="toc" aria-label="On this page"><b>On this page</b><nav id="toc-links"></nav></aside></div><dialog id="search-dialog" class="search-dialog" aria-labelledby="search-heading"><section class="search-panel"><h2 id="search-heading" class="visually-hidden">Search Subtly documentation</h2><div class="search-input-row"><span class="search-symbol" aria-hidden="true">⌕</span><input type="search" id="search" role="combobox" aria-label="Search Subtly documentation" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" aria-activedescendant="" placeholder="Search pages, APIs and guides…" autocomplete="off"><button type="button" id="search-close" aria-label="Close search">ESC</button></div><div id="search-status" class="search-status" role="status" aria-live="polite">Popular pages</div><div id="search-results" role="listbox" aria-label="Documentation search results"></div><div class="search-help"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><kbd>↵</kbd> to open</span><span><kbd>ESC</kbd> to close</span></div></section></dialog></body></html>'''
+ out=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{esc(p['description'])}"><meta name="theme-color" content="#eef6fb"><title>{esc(p['title'])} | Subtly</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/kit/interactions.css"><script type="module" src="assets/site.js"></script><script type="module" src="assets/demos.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><button class="mobile-nav" id="mobile-nav" aria-label="Open documentation navigation" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button><a class="brand" href="index.html"><span class="logo">s</span><span>Subtly</span></a><span class="version">v0.1.1</span><button class="search-trigger" id="search-open" type="button" aria-haspopup="dialog" aria-controls="search-dialog"><span class="search-symbol" aria-hidden="true">⌕</span><span class="search-trigger-label">Search documentation</span><kbd>⌘ K</kbd></button><button id="theme" class="theme-toggle" type="button" aria-label="Toggle light or dark theme">◐</button></header><div class="layout"><aside id="sidebar" class="sidebar" aria-label="Documentation navigation"><div class="sidebar-top"><span>Browse by task</span><button id="sidebar-close" type="button" aria-label="Close navigation">×</button></div>{nav}</aside><main id="main">{title}{p['body']}<footer class="foot">Subtly · v0.1.1 · Thoughtful interactions for the web.</footer></main><aside class="toc" aria-label="On this page"><b>On this page</b><nav id="toc-links"></nav></aside></div><dialog id="search-dialog" class="search-dialog" aria-labelledby="search-heading"><section class="search-panel"><h2 id="search-heading" class="visually-hidden">Search Subtly documentation</h2><div class="search-input-row"><span class="search-symbol" aria-hidden="true">⌕</span><input type="search" id="search" role="combobox" aria-label="Search Subtly documentation" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" aria-activedescendant="" placeholder="Search pages, APIs and guides…" autocomplete="off"><button type="button" id="search-close" aria-label="Close search">ESC</button></div><div id="search-status" class="search-status" role="status" aria-live="polite">Popular pages</div><div id="search-results" role="listbox" aria-label="Documentation search results"></div><div class="search-help"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><kbd>↵</kbd> to open</span><span><kbd>ESC</kbd> to close</span></div></section></dialog></body></html>'''
  # Rewrite original markdown local doc links to generated pages.
  for old,new in [('DECLARATIVE.md','html-api.html'),('PUBLISHING.md','publishing.html'),('README.md','api-reference.html'),('LEGACY-EXAMPLES.md','api-reference.html'),('WEBSITE.md','publishing.html')]:out=out.replace(f'href="{old}"',f'href="{new}"')
  (docs/(slug+'.html')).write_text(out)
