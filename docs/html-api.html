@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="All six built-in behaviors and their events"><title>HTML data attributes | Intently</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/kit/interactions.css"><script type="module" src="assets/site.js"></script><script type="module" src="assets/demos.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><button class="mobile-nav" id="mobile-nav" aria-label="Toggle navigation" aria-expanded="false">☰</button><a class="brand" href="index.html"><span class="logo">in</span>Intently</a><span class="version">v0.1.0</span><div class="search-wrap"><input type="search" id="search" aria-label="Search documentation" placeholder="Search docs… ⌘ K" autocomplete="off"><div id="search-results" hidden></div></div><button id="theme" aria-label="Toggle light or dark theme">◐</button></header><div class="layout"><aside class="sidebar" aria-label="Documentation navigation"><section class="nav-group"><h2>Get started</h2><a href="index.html">Overview</a><a href="install.html">Installation</a><a href="catalogue.html">Interaction catalogue</a><a href="playground.html">Live playground</a><a href="html-api.html" aria-current="page">HTML data attributes</a><a href="api-reference.html">Complete API reference</a><a href="css.html">CSS utilities</a></section><section class="nav-group"><h2>Navigation</h2><a href="api-menuaim.html">menuAim()</a><a href="api-tooltipgroup.html">tooltipGroup()</a><a href="api-floating.html">floating()</a><a href="api-typeahead.html">typeahead()</a><a href="api-outsidepress.html">outsidePress()</a><a href="api-navigationmemory.html">navigationMemory()</a></section><section class="nav-group"><h2>Pointer</h2><a href="api-hoverintent.html">hoverIntent()</a><a href="api-dragintent.html">dragIntent()</a></section><section class="nav-group"><h2>Accessibility</h2><a href="api-capturefocus.html">captureFocus()</a><a href="api-rovingfocus.html">rovingFocus()</a><a href="api-lockscroll.html">lockScroll()</a><a href="api-inputmodality.html">inputModality()</a></section><section class="nav-group"><h2>Forms</h2><a href="api-draftrecovery.html">draftRecovery()</a><a href="api-fieldvalidation.html">fieldValidation()</a><a href="api-normalize.html">normalize()</a><a href="api-focusinvalid.html">focusInvalid()</a><a href="api-unsavedchanges.html">unsavedChanges()</a></section><section class="nav-group"><h2>Performance</h2><a href="api-intentprefetch.html">intentPrefetch()</a><a href="api-debounce.html">debounce()</a><a href="api-latestrequest.html">latestRequest()</a><a href="api-singleflight.html">singleFlight()</a><a href="api-loadingindicator.html">loadingIndicator()</a><a href="api-stalecache.html">staleCache()</a><a href="api-nearviewport.html">nearViewport()</a></section><section class="nav-group"><h2>Feedback</h2><a href="api-optimistic.html">optimistic()</a><a href="api-undoaction.html">undoAction()</a><a href="api-liveannouncer.html">liveAnnouncer()</a></section><section class="nav-group"><h2>Motion</h2><a href="api-motionpreference.html">motionPreference()</a><a href="api-interruptiblemotion.html">interruptibleMotion()</a></section><section class="nav-group"><h2>Framework guides</h2><a href="guide-vanilla.html">Vanilla HTML / JavaScript</a><a href="guide-vite.html">Vite</a><a href="guide-laravel.html">Laravel / Blade</a><a href="guide-alpine.html">Alpine.js</a><a href="guide-livewire.html">Livewire</a><a href="guide-react.html">React</a><a href="guide-next.html">Next.js</a><a href="guide-vue.html">Vue 3</a><a href="guide-nuxt.html">Nuxt</a><a href="guide-astro.html">Astro</a><a href="guide-svelte.html">Svelte / SvelteKit</a><a href="guide-angular.html">Angular</a></section><section class="nav-group"><h2>Resources</h2><a href="patterns.html">UX patterns</a><a href="roadmap.html">Roadmap</a><a href="publishing.html">Publishing &amp; releases</a><a href="changelog.html">Changelog</a></section></aside><main id="main"><div class="crumb">Get started</div><h1>HTML data attributes</h1><p>The runtime is headless: it emits events and exposes state, but your components own rendering, ARIA, focus and open/closed state. Do not mount it over an existing component that already implements the same interaction.</p>
+<h2>Setup</h2>
+<pre><code class="language-js">import { createInteractions } from '@intently/core';
+import '@intently/core/styles.css'; // Optional
+const ix = createInteractions();
+ix.start(); // Call after DOM is available, once per root.
+// ix.stop(); // On application teardown (or Vite HMR disposal).
+</code></pre>
+<p>In React/Vue, start in a client-side mounted effect and stop in its cleanup. In Alpine/Livewire, start once at app level. The runtime observes inserted and removed DOM and changes to <code>data-ix</code>. Configuration attributes are read at mount; to change them, stop/start the instance or remove and re-add the behavior in separate DOM updates. Avoid overlapping runtime roots. Shadow roots require their own runtime.</p>
+<h2>Supported declarative behaviors</h2>
+<table>
+<thead>
+<tr>
+  <th>data-ix token</th>
+  <th>Configuration</th>
+  <th>Events / state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>hover-intent</td>
+  <td>data-ix-hover-delay, data-ix-close-delay</td>
+  <td>ix:hover-enter, ix:hover-leave, data-ix-hovered</td>
+</tr>
+<tr>
+  <td>menu-aim</td>
+  <td>data-ix-delay, data-ix-side (right/left/top/bottom)</td>
+  <td>ix:menu-change (detail.key, detail.trigger), data-ix-active</td>
+</tr>
+<tr>
+  <td>tooltip-group</td>
+  <td>data-ix-delay</td>
+  <td>ix:tooltip-show (detail.text), ix:tooltip-hide</td>
+</tr>
+<tr>
+  <td>prefetch</td>
+  <td>data-ix-delay; links marked data-ix-prefetch</td>
+  <td>Browser prefetch hint</td>
+</tr>
+<tr>
+  <td>roving-focus</td>
+  <td>data-ix-orientation (vertical/horizontal); data-ix-roving-item on children</td>
+  <td>tabindex and keyboard navigation</td>
+</tr>
+<tr>
+  <td>validation</td>
+  <td>Native input constraints</td>
+  <td>ix:validation (detail.message), data-ix-invalid</td>
+</tr>
+</tbody>
+</table>
+<p>All durations are milliseconds. Multiple tokens may be separated by spaces. Events bubble; use event.target to distinguish nested components. The runtime does not automatically implement a complete accessible menu or tooltip.</p>
+<h3>Hover intent</h3>
+<pre><code class="language-html">&lt;div data-ix=&quot;hover-intent&quot; data-ix-hover-delay=&quot;150&quot;&gt;
+  &lt;button type=&quot;button&quot;&gt;Preview&lt;/button&gt;
+&lt;/div&gt;
+</code></pre>
+<pre><code class="language-css">[data-ix~=&quot;hover-intent&quot;][data-ix-hovered] { outline: 2px solid currentColor; }
+</code></pre>
+<p>Use click and focus handlers separately for accessible interactive content; hover is an enhancement, not the only way to interact.</p>
+<h3>Safe triangle</h3>
+<pre><code class="language-html">&lt;nav data-ix=&quot;menu-aim&quot; data-ix-side=&quot;right&quot; id=&quot;products-nav&quot;&gt;
+  &lt;button type=&quot;button&quot; data-ix-menu-trigger=&quot;products&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;products&quot;&gt;Products&lt;/button&gt;
+  &lt;button type=&quot;button&quot; data-ix-menu-trigger=&quot;solutions&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;solutions&quot;&gt;Solutions&lt;/button&gt;
+  &lt;div id=&quot;products&quot; data-ix-menu-panel=&quot;products&quot; hidden&gt;Product links&lt;/div&gt;
+  &lt;div id=&quot;solutions&quot; data-ix-menu-panel=&quot;solutions&quot; hidden&gt;Solution links&lt;/div&gt;
+&lt;/nav&gt;
+</code></pre>
+<pre><code class="language-js">const nav = document.querySelector('#products-nav');
+nav.addEventListener('ix:menu-change', ({detail}) =&gt; {
+    for (const panel of nav.querySelectorAll('[data-ix-menu-panel]')) {
+        panel.hidden = panel.dataset.ixMenuPanel !== detail.key;
+    }
+    for (const trigger of nav.querySelectorAll('[data-ix-menu-trigger]')) {
+        trigger.setAttribute('aria-expanded', String(trigger.dataset.ixMenuTrigger === detail.key));
+    }
+});
+</code></pre>
+<p>Position the panel with your own CSS or floating utility. Add Escape, outside dismissal and appropriate keyboard navigation in your host component. Native button click supports Enter/Space. This adapter selects an active panel; it does not implement a full open/close state machine. For automatic placement flips, use the programmatic menuAim API with the actual placement.</p>
+<h3>Tooltip group</h3>
+<pre><code class="language-html">&lt;div data-ix=&quot;tooltip-group&quot; data-ix-delay=&quot;500&quot;&gt;
+  &lt;button type=&quot;button&quot; data-ix-tooltip=&quot;Edit&quot; aria-label=&quot;Edit&quot;&gt;Edit&lt;/button&gt;
+  &lt;button type=&quot;button&quot; data-ix-tooltip=&quot;Duplicate&quot; aria-label=&quot;Duplicate&quot;&gt;Duplicate&lt;/button&gt;
+&lt;/div&gt;
+</code></pre>
+<p>Listen for ix:tooltip-show/hide to control your existing tooltip. Use textContent, not innerHTML, for tooltip text. Your tooltip must support Escape, accessible descriptions and hovering over the tooltip itself when applicable. The adapter only coordinates trigger timing.</p>
+<h3>Validation</h3>
+<pre><code class="language-html">&lt;input type=&quot;email&quot; required data-ix=&quot;validation&quot; aria-describedby=&quot;email-error&quot; id=&quot;email&quot;&gt;
+&lt;p id=&quot;email-error&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+</code></pre>
+<pre><code class="language-js">const email = document.querySelector('#email');
+email.addEventListener('ix:validation', ({detail}) =&gt; {
+    email.setAttribute('aria-invalid', String(Boolean(detail.message)));
+    document.querySelector('#email-error').textContent = detail.message;
+});
+</code></pre>
+<p>Native form submission validation remains active. Always validate on the server.</p>
+<h3>Prefetch</h3>
+<pre><code class="language-html">&lt;nav data-ix=&quot;prefetch&quot;&gt;&lt;a href=&quot;/about&quot; data-ix-prefetch&gt;About&lt;/a&gt;&lt;/nav&gt;
+</code></pre>
+<p>Only mark safe same-origin GET pages. Do not prefetch logout, checkout, token URLs or sensitive pages.</p>
+<h3>Roving focus</h3>
+<p>Use for composite widgets such as a toolbar with a documented arrow-key interaction model. Do not add to ordinary navigation links or forms.</p>
+<pre><code class="language-html">&lt;div role=&quot;toolbar&quot; aria-label=&quot;Text alignment&quot; data-ix=&quot;roving-focus&quot; data-ix-orientation=&quot;horizontal&quot;&gt;
+  &lt;button data-ix-roving-item&gt;Left&lt;/button&gt;&lt;button data-ix-roving-item&gt;Center&lt;/button&gt;
+&lt;/div&gt;
+</code></pre>
+<h2>Custom behavior</h2>
+<pre><code class="language-js">const ix = createInteractions({ behaviors: {
+    example(element) {
+        const controller = new AbortController();
+        element.addEventListener('click', () =&gt; console.log('Clicked'), {signal: controller.signal});
+        return () =&gt; controller.abort();
+    }
+}});
+ix.start();
+</code></pre>
+<p>Then use <code>data-ix=&quot;example&quot;</code>. Return a cleanup function for each behavior.</p>
+<h2>Programmatic-only utilities</h2>
+<p>Floating positioning, draft recovery, scroll lock, optimistic updates, undo, request cancellation, caching and motion remain explicit JavaScript APIs. They need element references, storage allowlists, application state or lifecycle ownership that cannot safely be inferred from markup. See README for the full API. Import floating separately from <code>@intently/core/floating</code> after installing <code>@floating-ui/dom</code>.</p>
+<footer class="foot">Intently · v0.1.0 documentation · Framework-independent, opt-in and headless.</footer></main><aside class="toc" aria-label="On this page"><b>On this page</b></aside></div></body></html>

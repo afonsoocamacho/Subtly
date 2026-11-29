@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Restore lists, filters, scroll"><title>navigationMemory() | Intently</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/kit/interactions.css"><script type="module" src="assets/site.js"></script><script type="module" src="assets/demos.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><button class="mobile-nav" id="mobile-nav" aria-label="Toggle navigation" aria-expanded="false">☰</button><a class="brand" href="index.html"><span class="logo">in</span>Intently</a><span class="version">v0.1.0</span><div class="search-wrap"><input type="search" id="search" aria-label="Search documentation" placeholder="Search docs… ⌘ K" autocomplete="off"><div id="search-results" hidden></div></div><button id="theme" aria-label="Toggle light or dark theme">◐</button></header><div class="layout"><aside class="sidebar" aria-label="Documentation navigation"><section class="nav-group"><h2>Get started</h2><a href="index.html">Overview</a><a href="install.html">Installation</a><a href="catalogue.html">Interaction catalogue</a><a href="playground.html">Live playground</a><a href="html-api.html">HTML data attributes</a><a href="api-reference.html">Complete API reference</a><a href="css.html">CSS utilities</a></section><section class="nav-group"><h2>Navigation</h2><a href="api-menuaim.html">menuAim()</a><a href="api-tooltipgroup.html">tooltipGroup()</a><a href="api-floating.html">floating()</a><a href="api-typeahead.html">typeahead()</a><a href="api-outsidepress.html">outsidePress()</a><a href="api-navigationmemory.html" aria-current="page">navigationMemory()</a></section><section class="nav-group"><h2>Pointer</h2><a href="api-hoverintent.html">hoverIntent()</a><a href="api-dragintent.html">dragIntent()</a></section><section class="nav-group"><h2>Accessibility</h2><a href="api-capturefocus.html">captureFocus()</a><a href="api-rovingfocus.html">rovingFocus()</a><a href="api-lockscroll.html">lockScroll()</a><a href="api-inputmodality.html">inputModality()</a></section><section class="nav-group"><h2>Forms</h2><a href="api-draftrecovery.html">draftRecovery()</a><a href="api-fieldvalidation.html">fieldValidation()</a><a href="api-normalize.html">normalize()</a><a href="api-focusinvalid.html">focusInvalid()</a><a href="api-unsavedchanges.html">unsavedChanges()</a></section><section class="nav-group"><h2>Performance</h2><a href="api-intentprefetch.html">intentPrefetch()</a><a href="api-debounce.html">debounce()</a><a href="api-latestrequest.html">latestRequest()</a><a href="api-singleflight.html">singleFlight()</a><a href="api-loadingindicator.html">loadingIndicator()</a><a href="api-stalecache.html">staleCache()</a><a href="api-nearviewport.html">nearViewport()</a></section><section class="nav-group"><h2>Feedback</h2><a href="api-optimistic.html">optimistic()</a><a href="api-undoaction.html">undoAction()</a><a href="api-liveannouncer.html">liveAnnouncer()</a></section><section class="nav-group"><h2>Motion</h2><a href="api-motionpreference.html">motionPreference()</a><a href="api-interruptiblemotion.html">interruptibleMotion()</a></section><section class="nav-group"><h2>Framework guides</h2><a href="guide-vanilla.html">Vanilla HTML / JavaScript</a><a href="guide-vite.html">Vite</a><a href="guide-laravel.html">Laravel / Blade</a><a href="guide-alpine.html">Alpine.js</a><a href="guide-livewire.html">Livewire</a><a href="guide-react.html">React</a><a href="guide-next.html">Next.js</a><a href="guide-vue.html">Vue 3</a><a href="guide-nuxt.html">Nuxt</a><a href="guide-astro.html">Astro</a><a href="guide-svelte.html">Svelte / SvelteKit</a><a href="guide-angular.html">Angular</a></section><section class="nav-group"><h2>Resources</h2><a href="patterns.html">UX patterns</a><a href="roadmap.html">Roadmap</a><a href="publishing.html">Publishing &amp; releases</a><a href="changelog.html">Changelog</a></section></aside><main id="main"><div class="crumb">Navigation</div><h1>navigationMemory()</h1><p class="lede">Restore lists, filters, scroll.</p><div class="meta"><span class="tag">Available in v0.1.0</span><span class="tag">navigation.js</span></div><h2 id="example">Try it</h2><p>Scroll the list, save its position, scroll elsewhere, then restore.</p><div class="demo" data-demo="navigationMemory"><div class="demo-head"><span>Interactive example</span><span>Actual library · local demo</span></div><div class="demo-body"><div class="list-demo"><div>Item 1</div><div>Item 2</div><div>Item 3</div><div>Item 4</div><div>Item 5</div><div>Item 6</div><div>Item 7</div><div>Item 8</div><div>Item 9</div><div>Item 10</div><div>Item 11</div><div>Item 12</div><div>Item 13</div><div>Item 14</div><div>Item 15</div><div>Item 16</div><div>Item 17</div><div>Item 18</div><div>Item 19</div><div>Item 20</div></div><div class="demo-row"><button data-save>Save position</button><button data-restore>Restore</button></div><p class="demo-status">No saved position</p></div></div><h2>Implementation</h2><p>Example markup. Place it inside a dedicated component root.</p><pre><code class="language-html">&lt;div id=&quot;your-component&quot;&gt;
+&lt;div class=&quot;list-demo&quot;&gt;&lt;div&gt;Item 1&lt;/div&gt;&lt;div&gt;Item 2&lt;/div&gt;&lt;div&gt;Item 3&lt;/div&gt;&lt;div&gt;Item 4&lt;/div&gt;&lt;div&gt;Item 5&lt;/div&gt;&lt;div&gt;Item 6&lt;/div&gt;&lt;div&gt;Item 7&lt;/div&gt;&lt;div&gt;Item 8&lt;/div&gt;&lt;div&gt;Item 9&lt;/div&gt;&lt;div&gt;Item 10&lt;/div&gt;&lt;div&gt;Item 11&lt;/div&gt;&lt;div&gt;Item 12&lt;/div&gt;&lt;div&gt;Item 13&lt;/div&gt;&lt;div&gt;Item 14&lt;/div&gt;&lt;div&gt;Item 15&lt;/div&gt;&lt;div&gt;Item 16&lt;/div&gt;&lt;div&gt;Item 17&lt;/div&gt;&lt;div&gt;Item 18&lt;/div&gt;&lt;div&gt;Item 19&lt;/div&gt;&lt;div&gt;Item 20&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;demo-row&quot;&gt;&lt;button data-save&gt;Save position&lt;/button&gt;&lt;button data-restore&gt;Restore&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;demo-status&quot;&gt;No saved position&lt;/p&gt;
+&lt;/div&gt;</code></pre><p>JavaScript: <code>el</code> is the component root; <code>status</code> writes plain text to its status element. <code>wait</code> is a local simulated delay. For data attributes, start the declarative runtime once at app level (see Installation). Example layout classes are documentation-only; use your own CSS or the supplied site stylesheet. Any returned cleanup should run when the component unmounts. For dynamic components, bind your own listeners with an AbortController and abort on cleanup.</p><pre><code class="language-js">import * as kit from &#x27;@intently/core&#x27;;
+const el = document.querySelector(&#x27;#your-component&#x27;);
+const status = text =&gt; { el.querySelector(&#x27;.demo-status&#x27;).textContent = text; };
+const wait = ms =&gt; new Promise(resolve =&gt; setTimeout(resolve, ms));
+
+function mount() {
+  const memory=kit.navigationMemory(),list=el.querySelector(&#x27;.list-demo&#x27;);el.querySelector(&#x27;[data-save]&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{memory.save(&#x27;demo&#x27;,list);status(&#x27;Position saved&#x27;);});el.querySelector(&#x27;[data-restore]&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;status(memory.restore(&#x27;demo&#x27;,list)?&#x27;Restored&#x27;:&#x27;Save first&#x27;));
+}
+const cleanup = mount();
+// On unmount: cleanup?.();</code></pre><h2>API and lifecycle</h2><p>max; save/read/restore/clear.</p><h2>Accessibility and safety</h2><p>Initialize after the DOM is available. Keep native controls and keyboard interactions intact; release listeners and timers on unmount.</p><details class="doc-source"><summary>View documented module source</summary><pre><code class="language-js">/** Typeahead for a custom menu/listbox. Pass visible enabled items only.
+ * Repeated letters cycle matching items; multi-letter input matches prefixes.
+ * Does not assign ARIA roles or selection; your widget owns those semantics. */
+export function typeahead(root, { items, label = e =&gt; e.textContent.trim(), timeout = 600 } = {}) {
+    let buffer = &#x27;&#x27;, last = 0;
+    function key(e) {
+        if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === &#x27; &#x27; || e.target.closest(&#x27;input,textarea,[contenteditable]&#x27;)) return;
+        const now = Date.now(), char = e.key.toLocaleLowerCase();
+        buffer = now - last &gt; timeout ? char : buffer + char; last = now;
+        const repeated = [...buffer].every(c =&gt; c === char);
+        const query = repeated ? char : buffer;
+        const list = [...items()]; if (!list.length) return;
+        const index = list.indexOf(document.activeElement);
+        const start = repeated ? index + 1 : Math.max(0,index);
+        for (let n = 0; n &lt; list.length; n++) {
+            const item = list[(start+n)%list.length];
+            if (label(item).toLocaleLowerCase().startsWith(query)) { e.preventDefault(); item.focus(); break; }
+        }
+    }
+    root.addEventListener(&#x27;keydown&#x27;, key);
+    return () =&gt; root.removeEventListener(&#x27;keydown&#x27;, key);
+}
+
+/** Dismiss an overlay when pointer starts AND ends outside it.
+ * Include trigger and portalled descendants in `inside()`.
+ * Keyboard Escape is intentionally separate: only the topmost overlay
+ * should handle it. Use your framework&#x27;s overlay stack if available. */
+export function outsidePress(inside, dismiss, doc = document) {
+    let outside = false, pointer = null;
+    const isOutside = e =&gt; !inside().some(el =&gt; e.composedPath().includes(el));
+    function down(e) { if (!e.isPrimary || e.button !== 0) return; pointer = e.pointerId; outside = isOutside(e); }
+    function up(e) { if (pointer !== e.pointerId) return; const close = outside &amp;&amp; isOutside(e); pointer = null; outside = false; if (close) dismiss(e); }
+    function cancel() { pointer = null; outside = false; }
+    doc.addEventListener(&#x27;pointerdown&#x27;,down,true); doc.addEventListener(&#x27;pointerup&#x27;,up,true); doc.addEventListener(&#x27;pointercancel&#x27;,cancel,true);
+    return () =&gt; { doc.removeEventListener(&#x27;pointerdown&#x27;,down,true); doc.removeEventListener(&#x27;pointerup&#x27;,up,true); doc.removeEventListener(&#x27;pointercancel&#x27;,cancel,true); };
+}
+
+/** Save/restore list scroll position and optional filter state.
+ * Call restore AFTER content is rendered; key by route and list identity.
+ * Memory-only by default: no sensitive search terms persisted to storage. */
+export function navigationMemory({ max = 30 } = {}) {
+    const cache = new Map();
+    return {
+        save(key, element, state = {}) { cache.delete(key); cache.set(key,{ top:element.scrollTop,left:element.scrollLeft,state:structuredClone(state) }); while(cache.size&gt;max) cache.delete(cache.keys().next().value); },
+        read(key) { const value=cache.get(key); return value ? structuredClone(value.state) : null; },
+        restore(key,element) { const value=cache.get(key); if(value) element.scrollTo({top:value.top,left:value.left,behavior:&#x27;instant&#x27;}); return Boolean(value); },
+        clear() { cache.clear(); }
+    };
+}</code></pre></details><footer class="foot">Intently · v0.1.0 documentation · Framework-independent, opt-in and headless.</footer></main><aside class="toc" aria-label="On this page"><b>On this page</b></aside></div></body></html>
