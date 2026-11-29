@@ -1,0 +1,49 @@
+{
+  "name": "@intently/core",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./floating": "./src/floating.js",
+    "./*": "./src/*.js",
+    "./styles.css": "./src/interactions.css"
+  },
+  "peerDependencies": {
+    "@floating-ui/dom": "^1.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@floating-ui/dom": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "find src examples -name '*.js' -exec node --check {} \\;",
+    "docs:build": "python3 scripts/build-docs.py"
+  },
+  "description": "Framework-independent interaction primitives for intuitive, responsive web interfaces.",
+  "files": [
+    "src",
+    "README.md",
+    "LEGACY-EXAMPLES.md",
+    "DECLARATIVE.md",
+    "PUBLISHING.md"
+  ],
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/afonsoocamacho/intently.git"
+  },
+  "homepage": "https://afonsoocamacho.github.io/intently/",
+  "bugs": {
+    "url": "https://github.com/afonsoocamacho/intently/issues"
+  },
+  "keywords": [
+    "interaction",
+    "accessibility",
+    "web",
+    "javascript",
+    "ui",
+    "intent"
+  ]
+}
