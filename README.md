@@ -29,6 +29,8 @@ import { floating } from 'subtly/floating';
 
 Subtly ships native ES modules and has no required framework, theme or global listeners. Utilities are opt-in. In a native browser without a bundler, copy `src/`, use relative module URLs and link the optional stylesheet.
 
+The GitHub Packages mirror uses the registry-required scoped name @afonsoocamacho/subtly; the standard npm package remains the unscoped subtly name. See the [distribution guide](PUBLISHING.md) for GitHub registry setup.
+
 See the [HTML-first API](DECLARATIVE.md), [interactive documentation](https://afonsoocamacho.github.io/Subtly/), and [publishing guide](PUBLISHING.md).
 
 ## API reference and recipes
