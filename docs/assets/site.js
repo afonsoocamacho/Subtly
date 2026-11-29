@@ -4,12 +4,17 @@ const sidebar = $('#sidebar');
 const mobileNav = $('#mobile-nav');
 const navBackdrop = $('#nav-backdrop');
 const mobileViewport = matchMedia('(max-width: 820px)');
+const docsPage = document.body.classList.contains('docs-page');
 
-try {
-    const savedTheme = localStorage.getItem('subtly-docs-theme');
-    if (savedTheme) root.dataset.theme = savedTheme;
-    else if (matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
-} catch {}
+if (docsPage) {
+    try {
+        const savedTheme = localStorage.getItem('subtly-docs-theme');
+        if (savedTheme) root.dataset.theme = savedTheme;
+        else if (matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
+    } catch {}
+} else {
+    root.dataset.theme = 'light';
+}
 
 $('#theme')?.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -71,6 +76,21 @@ for (const pre of document.querySelectorAll('pre')) {
     head.append(language, button);
     wrap.append(head, pre);
 }
+
+document.querySelector('[data-copy-install]')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    try {
+        await navigator.clipboard.writeText('npm install subtly');
+        button.textContent = 'Copied';
+        button.setAttribute('aria-label', 'npm install command copied');
+    } catch {
+        button.textContent = 'Select';
+    }
+    setTimeout(() => {
+        button.textContent = 'Copy';
+        button.setAttribute('aria-label', 'Copy npm install command');
+    }, 1600);
+});
 
 const toc = $('#toc-links');
 for (const [index, heading] of [...document.querySelectorAll('main h2')].entries()) {
