@@ -152,4 +152,4 @@ The included automated tests cover selected state, timing and geometry logic, no
 
 ## Documentation website
 
-See [WEBSITE.md](WEBSITE.md) for the documentation site's local preview, editing, deployment and validation instructions. Generated pages are in `docs/` and are ready for GitHub Pages.
+Visit the [public Next.js documentation website](https://subtly-website.vercel.app/) for guides and interactive examples. [WEBSITE.md](WEBSITE.md) describes the older static GitHub Pages copy retained in this repository.

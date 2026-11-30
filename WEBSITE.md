@@ -1,6 +1,6 @@
 # Subtly documentation website
 
-This repository contains the Subtly JavaScript package and its static documentation website. The site documents the implemented API, framework recipes and local interactive examples.
+The public documentation website is [subtly-website.vercel.app](https://subtly-website.vercel.app/). Its editable Next.js source lives in the separate private `afonsoocamacho/subtly-website` repository. This library repository retains a legacy static documentation build for existing GitHub Pages links and source history.
 
 ## Preview
 
@@ -12,14 +12,14 @@ python3 -m http.server 8000 --directory docs
 
 Open http://localhost:8000. The site uses native ES modules, local styles and local package modules. An HTTP origin is required for browser modules.
 
-## Deploy
+## Legacy GitHub Pages deployment
 
 Push to the public repository. GitHub Actions validates the package and docs, builds the static pages, then deploys `docs/` to GitHub Pages. In repository Settings > Pages, choose GitHub Actions as the source.
 
 - Repository: https://github.com/afonsoocamacho/Subtly
-- Documentation: https://afonsoocamacho.github.io/Subtly/
+- Legacy documentation: https://afonsoocamacho.github.io/Subtly/
 
-## Edit
+## Edit the legacy documentation
 
 - `scripts/build-docs.py`: page content, sidebar groups, search index and demo markup.
 - `scripts/demo_examples.py`: task-based example HTML and JavaScript. Each snippet powers both the live preview and its copyable source.
