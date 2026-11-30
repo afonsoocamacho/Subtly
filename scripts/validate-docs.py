@@ -14,6 +14,7 @@ class PageAudit(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids = set()
         self.references = []
+        self.aria_references = []
         self.errors = []
         self.lang = None
         self.h1_count = 0
@@ -33,7 +34,11 @@ class PageAudit(HTMLParser):
         if tag == "h1":
             self.h1_count += 1
         if attrs.get("id"):
+            if attrs["id"] in self.ids:
+                self.errors.append(f'duplicate id: {attrs["id"]}')
             self.ids.add(attrs["id"])
+        for attribute in ["aria-controls", "aria-describedby", "aria-labelledby"]:
+            self.aria_references.extend(attrs.get(attribute, "").split())
         if tag in {"a", "link", "script"}:
             ref = attrs.get("href") or attrs.get("src")
             if ref:
@@ -80,6 +85,9 @@ def audit(path):
         page.errors.append(f"expected one h1, found {page.h1_count}")
     if page.main_count != 1:
         page.errors.append(f"expected one main landmark, found {page.main_count}")
+    for identifier in page.aria_references:
+        if identifier not in page.ids:
+            page.errors.append(f"ARIA reference has no target: {identifier}")
     for identifier, label, labelledby, wrapped in page.controls:
         if not (label or labelledby or wrapped or (identifier and identifier in page.labels_for)):
             page.errors.append(f"form control lacks a label: {identifier or '<no id>'}")
@@ -113,4 +121,4 @@ if errors:
     for path, error in errors:
         print(f"{path.relative_to(ROOT)}: {error}")
     sys.exit(1)
-print(f"Validated {len(files)} documentation pages: local links and fragments resolve; language, heading, landmarks, image text alternatives and form labels pass.")
+print(f"Validated {len(files)} documentation pages: links, fragments, unique IDs, ARIA targets, language, headings, landmarks, image alternatives and form labels pass.")

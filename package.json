@@ -19,7 +19,9 @@
   "scripts": {
     "test": "node --test",
     "check": "find src examples -name '*.js' -exec node --check {} \\;",
-    "docs:build": "python3 scripts/build-docs.py && node scripts/build-floating-demo.mjs"
+    "docs:build": "node scripts/build-docs-ui.mjs && python3 scripts/build-docs.py && node scripts/build-floating-demo.mjs",
+    "security:check": "node scripts/security-check.mjs",
+    "docs:check": "python3 scripts/validate-docs.py && node --check docs/assets/demos.js && node --check docs/assets/site.js"
   },
   "description": "Small, framework-independent primitives for thoughtful web interactions.",
   "files": [
@@ -48,6 +50,7 @@
   ],
   "devDependencies": {
     "@floating-ui/dom": "^1.8.0",
+    "bootstrap": "5.3.9",
     "esbuild": "^0.28.2"
   }
 }
