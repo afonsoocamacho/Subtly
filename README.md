@@ -31,7 +31,7 @@ Subtly ships native ES modules and has no required framework, theme or global li
 
 The GitHub Packages mirror uses the registry-required scoped name @afonsoocamacho/subtly; the standard npm package remains the unscoped subtly name. See the [distribution guide](PUBLISHING.md) for GitHub registry setup.
 
-See the [HTML-first API](DECLARATIVE.md), [interactive documentation](https://afonsoocamacho.github.io/Subtly/), and [publishing guide](PUBLISHING.md).
+See the [HTML-first API](DECLARATIVE.md), [interactive documentation](https://subtly-website.vercel.app/), and [publishing guide](PUBLISHING.md).
 
 ## API reference and recipes
 

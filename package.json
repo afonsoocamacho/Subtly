@@ -1,6 +1,6 @@
 {
   "name": "subtly",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -35,7 +35,7 @@
     "type": "git",
     "url": "git+https://github.com/afonsoocamacho/Subtly.git"
   },
-  "homepage": "https://afonsoocamacho.github.io/Subtly/",
+  "homepage": "https://subtly-website.vercel.app/",
   "bugs": {
     "url": "https://github.com/afonsoocamacho/Subtly/issues"
   },

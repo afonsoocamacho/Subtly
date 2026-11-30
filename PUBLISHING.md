@@ -1,6 +1,6 @@
 # Subtly distribution
 
-Subtly is the public JavaScript package [`subtly`](https://www.npmjs.com/package/subtly), hosted in the [Subtly GitHub repository](https://github.com/afonsoocamacho/Subtly) with its [documentation website](https://afonsoocamacho.github.io/Subtly/).
+Subtly is the public JavaScript package [`subtly`](https://www.npmjs.com/package/subtly), hosted in the [Subtly GitHub repository](https://github.com/afonsoocamacho/Subtly) with its [documentation website](https://subtly-website.vercel.app/).
 
 ## Install
 
@@ -21,8 +21,8 @@ For advanced positioning, install `@floating-ui/dom` separately and import `subt
 
 1. Update the version in `package.json` and add release notes to `CHANGELOG.md`.
 2. Run `npm test`, `npm run check`, `npm pack --dry-run`, and the documentation validation script.
-3. Publish with `npm publish` from the project root. Package publishing requires npm account 2FA.
-4. Tag the matching source commit and create a GitHub release.
+3. For automated publication, configure npm Trusted Publisher for GitHub user `afonsoocamacho`, repository `Subtly`, workflow filename `publish-npm.yml`, and allow `npm publish`. Then run **Publish npm release** from the main branch in GitHub Actions. The workflow publishes with short-lived OIDC credentials and creates the matching GitHub release after npm succeeds.
+4. Alternatively, publish with `npm publish` from a locally authenticated machine, then create the matching GitHub release from the exact published source commit.
 
 GitHub Actions runs tests and documentation checks. The Pages workflow regenerates and deploys `docs/` when changes reach `main`. GitHub Pages uses **GitHub Actions** as its source in repository Settings > Pages.
 

@@ -1,0 +1,57 @@
+name: Publish npm release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=moderate
+      - run: npm run security:check
+      - run: npm test
+      - run: npm run check
+      - run: npm pack --dry-run
+      - name: Publish only the intended release
+        env:
+          EXPECTED_VERSION: 0.1.2
+        run: |
+          node -e "if (require('./package.json').version !== process.env.EXPECTED_VERSION) process.exit(1)"
+          if npm view subtly@"$EXPECTED_VERSION" version >/dev/null 2>&1; then
+            echo "Version $EXPECTED_VERSION is already on npm."
+          else
+            npm publish --provenance --access public
+          fi
+      - name: Create the matching GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm view subtly@0.1.2 version
+          if ! gh release view v0.1.2 >/dev/null 2>&1; then
+            awk '/^## 0.1.2/{release=1;next} /^## /{release=0} release' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+            gh release create v0.1.2 \
+              --target "$GITHUB_SHA" \
+              --title "Subtly v0.1.2" \
+              --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
