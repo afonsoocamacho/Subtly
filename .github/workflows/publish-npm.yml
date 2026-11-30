@@ -47,6 +47,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # npm may acknowledge publication before registry reads are updated.
+          for attempt in $(seq 1 30); do
+            if npm view subtly@0.1.2 version --prefer-online >/dev/null 2>&1; then
+              break
+            fi
+            sleep 10
+          done
           npm view subtly@0.1.2 version
           if ! gh release view v0.1.2 >/dev/null 2>&1; then
             awk '/^## 0.1.2/{release=1;next} /^## /{release=0} release' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
